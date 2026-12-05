@@ -168,7 +168,7 @@ function SortableReportCard({
       data-report-hover-suppressed={suppressHover ? "true" : undefined}
       onPointerLeave={suppressHover ? clearSuppressedHover : undefined}
       className={`relative mb-5 rounded-[var(--radius-xl)] will-change-transform ${
-        isDragging || isDropping ? "z-50" : "z-0"
+        isDragging || isDropping ? "z-[var(--z-modal)]" : "z-0"
       }`}
     >
       {renderCard(displayReport, {
@@ -340,7 +340,7 @@ export function SortableReportList({
           (item) => item.slug === String(source.id),
         );
         return report
-          ? `已拿起“${report.title}”。使用方向键移动，空格键放下，Esc 键取消。`
+          ? `已拿起「${report.title}」。使用方向键移动，空格键放下，Esc 键取消。`
           : undefined;
       },
       dragover({ operation: { source } }: DragStartEvent) {
@@ -349,7 +349,7 @@ export function SortableReportList({
           (item) => item.slug === String(source.id),
         );
         return report
-          ? `“${report.title}”当前位于 ${String(source.group)} 第 ${source.index + 1} 位。`
+          ? `「${report.title}」当前位于 ${String(source.group)} 第 ${source.index + 1} 位。`
           : undefined;
       },
       dragend({ operation: { source }, canceled }: DragEndEvent) {

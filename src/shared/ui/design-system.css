@@ -20,12 +20,28 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* 圆角五档按页面关系选用，同组卡片共用档位；胶囊和圆形不参与分档。 */
-  --radius-sm: 8px; /* 菜单选项、日期导航等紧凑单元 */
+  /* 圆角六档按页面关系选用，同组卡片共用档位；胶囊和圆形不参与分档。 */
+  --radius-xs: 4px; /* 复选框与极小色标 */
+  --radius-sm: 8px; /* 菜单选项、行内悬停底、日期导航等紧凑单元 */
   --radius-md: 12px; /* 表单控件、普通内嵌区块和图标底座 */
   --radius-lg: 16px; /* 浮层、通知、较大的内嵌编辑区域 */
   --radius-xl: 22px; /* 页面级卡片和 Modal 外壳，大小不同的同组卡片仍一致 */
   --radius-2xl: 28px; /* 认证页左右合一的整体外框 */
+
+  /* 间距刻度（4px 基准网格）与页面级语义间距令牌。 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-14: 56px;
+  --header-gap: 42px;
+  --section-gap: 28px;
+  --grid-gap: 24px;
 
   /* 背景层：页面 → 白色表面 → 内嵌内容；控件有独立的默认、悬停与关闭态。 */
   --page-bg: #f5f5f7;
@@ -77,6 +93,28 @@
      与 --control-bg → --control-hover 的递进幅度一致，避免悬停无反馈。 */
   --danger-soft-hover: #f7e2e0;
   --danger-border: rgba(255, 59, 48, 0.35);
+
+  /* 交互禁用态统一透明度（描边/行内/图标/下拉）；实心按钮改用实色浅灰底。 */
+  --disabled-opacity: 0.45;
+
+  /* 阴影四层：静止卡片 → 悬停抬起 → 浮层弹板 → 居中弹窗。 */
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.015),
+    0 10px 30px rgba(0, 0, 0, 0.018);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-popover:
+    0 12px 36px rgba(0, 0, 0, 0.14),
+    0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-modal:
+    0 24px 70px rgba(0, 0, 0, 0.16),
+    0 2px 8px rgba(0, 0, 0, 0.05);
+
+  /* 层级令牌：卡片内浮层操作 < 局部下拉 < 弹窗 < Portal 弹层 < 顶部通知。 */
+  --z-card-action: 10;
+  --z-dropdown: 30;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-toast: 120;
 }
 
 /* ============ 基础 ============ */
@@ -215,7 +253,7 @@ textarea:is(:autofill, :-webkit-autofill) {
 
 /* ============ 通用控件 ============ */
 .input {
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-control);
@@ -282,7 +320,8 @@ textarea:is(:autofill, :-webkit-autofill) {
 }
 
 .btn-primary:disabled {
-  opacity: 0.5;
+  background: var(--control-bg);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 
@@ -313,25 +352,8 @@ textarea:is(:autofill, :-webkit-autofill) {
 }
 
 .btn-secondary:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
-}
-
-/* 单一主 CTA 行：桌面右对齐、按钮自适应宽度；手机全宽 */
-.modal-cta-row {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-@media (max-width: 480px) {
-  .modal-cta-row {
-    flex-direction: column;
-  }
-
-  .modal-cta-row > .btn-primary {
-    width: 100%;
-  }
 }
 
 .btn-danger {
@@ -360,7 +382,8 @@ textarea:is(:autofill, :-webkit-autofill) {
 }
 
 .btn-danger:disabled {
-  opacity: 0.5;
+  background: var(--control-bg);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 
@@ -390,32 +413,32 @@ textarea:is(:autofill, :-webkit-autofill) {
 }
 
 .btn-danger-outline:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
-/* 轻量文字 Action（主页卡片里的“修改邮箱 / 修改密码”），Web 蓝 */
+/* 轻量文字 Action（主页卡片里的「修改邮箱 / 修改密码」），悬停柔和浮现浅底 */
 .btn-action {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: none;
+  background: transparent;
   border: none;
-  padding: 6px 0;
+  padding: 5px 10px;
+  margin-inline: -10px;
+  border-radius: var(--radius-sm);
   color: var(--accent-text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
-  transition: color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
-/* 不显示尾部箭头时保留相同宽度，保证同组操作的位置稳定 */
-.btn-action--reserved {
-  padding-right: 16px;
-}
-
-.btn-action:hover {
-  color: var(--accent-text);
+.btn-action:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
 }
 
 /* 同格式的危险文字 Action（删除账号），红仅危险 */
@@ -423,19 +446,35 @@ textarea:is(:autofill, :-webkit-autofill) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: none;
+  background: transparent;
   border: none;
-  padding: 6px 0;
+  padding: 5px 10px;
+  margin-inline: -10px;
+  border-radius: var(--radius-sm);
   color: var(--danger-text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
-.btn-action-danger:hover {
-  color: var(--danger-text);
+.btn-action-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger-hover);
+}
+
+/* 独立聚焦单卡（找回/重置密码、密码门、失效/限流/404/错误页统一载体） */
+.status-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  padding: 32px;
+  box-shadow: var(--shadow-card);
 }
 
 /* 浅色胶囊按钮（返回 / 用户中心）：hover 变深而不是变浅 */
@@ -513,6 +552,92 @@ textarea:is(:autofill, :-webkit-autofill) {
   flex-shrink: 0;
 }
 
+/* ============ 折叠展开行（与汇报页统一：顶边细线 + 展开/收起 + 24px 圆形＋/－） ============ */
+.disclosure-item {
+  display: block;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.disclosure-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  list-style: none;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.disclosure-summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.disclosure-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.disclosure-status {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-regular);
+}
+
+.disclosure-item:not([open]) .disclosure-status-open,
+.disclosure-item[open] .disclosure-status-closed {
+  display: none;
+}
+
+.disclosure-plus {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--control-bg);
+  transition: background-color 150ms ease;
+}
+
+.disclosure-summary:hover .disclosure-plus {
+  background: var(--control-hover);
+}
+
+.disclosure-plus::before,
+.disclosure-plus::after {
+  content: "";
+  position: absolute;
+  border-radius: 1px;
+  background: var(--text-primary);
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.disclosure-plus::before {
+  width: 11px;
+  height: 1.5px;
+}
+
+.disclosure-plus::after {
+  width: 1.5px;
+  height: 11px;
+}
+
+.disclosure-item[open] .disclosure-plus::after {
+  transform: scaleY(0);
+  opacity: 0;
+}
+
 /* ============ 输入行包装 ============ */
 .field-error {
   margin-top: 6px;
@@ -525,14 +650,6 @@ textarea:is(:autofill, :-webkit-autofill) {
   color: var(--danger-text);
 }
 
-.inline-success {
-  margin-top: 6px;
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-  font-weight: var(--font-weight-regular);
-  color: var(--success-text);
-}
-
 /* 长邮箱兼容：任何邮箱都允许在任意字符处断行 */
 .break-email {
   overflow-wrap: anywhere;
@@ -543,11 +660,11 @@ textarea:is(:autofill, :-webkit-autofill) {
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.98);
+    transform: scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(1);
   }
 }
 
@@ -572,7 +689,7 @@ textarea:is(:autofill, :-webkit-autofill) {
 }
 
 .animate-fade-up {
-  animation: fade-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: fade-up 0.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
 .animate-fade-in {
@@ -582,4 +699,12 @@ textarea:is(:autofill, :-webkit-autofill) {
 /* 步骤切换：fade + translateX 8px */
 .animate-step {
   animation: step-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-step {
+    animation: none;
+  }
 }

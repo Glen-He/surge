@@ -53,9 +53,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-page-title);
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
@@ -73,8 +73,9 @@
   border-radius: 999px;
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -85,10 +86,6 @@
 .rpt-sys-head .rpt-sys-back:hover {
   background: var(--control-hover);
   color: var(--text-primary);
-}
-.rpt-sys-head .rpt-sys-back:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 .rpt-sys-head .rpt-sys-back svg {
   width: 15px;

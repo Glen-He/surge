@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <main className="flex min-h-svh items-center justify-center bg-[var(--page-bg)] px-6 py-12">
-      <div className="w-full max-w-[420px] rounded-[var(--radius-xl)] bg-[var(--surface)] p-8 text-center shadow-[0_12px_36px_rgba(0,0,0,0.08)]">
+      <div className="status-card text-center">
         <p className="type-display tracking-[-0.04em] text-[var(--text-secondary)]">404</p>
         <h1 className="mt-2 type-section-title tracking-[-0.02em] text-[var(--text-primary)]">
           没有找到这个页面

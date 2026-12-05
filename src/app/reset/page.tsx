@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { toast } from "sonner";
 import { authClient } from "@/features/auth/auth-client";
 import { toChineseError } from "@/features/auth/auth-errors";
 import {
   PASSWORD_RULE_TEXT,
   passwordPolicyError,
 } from "@/features/auth/password-policy";
+import { IconEye, IconEyeOff, IconLock } from "@/shared/ui/icons";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -23,6 +25,7 @@ function ResetPasswordForm() {
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
     setError("");
 
     if (!token) {
@@ -41,99 +44,104 @@ function ResetPasswordForm() {
 
     setLoading(true);
     try {
-      const { error } = await authClient.resetPassword({
+      const { error: resetError } = await authClient.resetPassword({
         newPassword: password,
         token,
       });
-      if (error) {
-        setError(toChineseError(error, "重置失败，链接可能已过期"));
+      if (resetError) {
+        setError(toChineseError(resetError, "重置失败，链接可能已过期"));
         return;
       }
-      // 重置成功，回到登录页
+      toast.success("密码已重置，请重新登录");
       router.push("/");
       router.refresh();
+    } catch {
+      setError("网络异常，请重试");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="flex min-h-svh flex-col bg-[var(--surface)] px-6 text-[var(--text-primary)] antialiased">
-      <div className="flex flex-1 items-center justify-center">
-        <div className="w-full max-w-sm py-16">
-          <h1 className="text-center type-page-title tracking-tight">
-            设置新密码
-          </h1>
+    <main className="flex min-h-svh items-center justify-center bg-[var(--page-bg)] px-6 py-12 text-[var(--text-primary)] antialiased">
+      <div className="status-card">
+        <h1 className="text-center type-section-title tracking-[-0.01em] text-[var(--text-primary)]">
+          设置新密码
+        </h1>
+        <p className="mt-2 text-center type-caption text-[var(--text-secondary)]">
+          {PASSWORD_RULE_TEXT}
+        </p>
 
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="mt-[40px] flex flex-col gap-[30px]"
-          >
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--icon-muted)]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-                  <rect x="4" y="10" width="16" height="10" rx="2" />
-                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                </svg>
-              </span>
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder={`新密码（${PASSWORD_RULE_TEXT}）`}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                className="h-12 w-full rounded-[var(--radius-md)] border border-transparent bg-[var(--surface-sunken)] pl-11 pr-12 type-input text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition-colors focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "隐藏密码" : "显示密码"}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--icon-muted)] transition-colors hover:text-[var(--text-secondary)]"
-              >
-                {showPassword ? (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-                    <path d="M3 3l18 18" />
-                    <path d="M10.6 10.7a2 2 0 0 0 2.7 2.7" />
-                    <path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c5.5 0 9 7 9 7a17 17 0 0 1-2.6 3.2M6.6 6.6A17 17 0 0 0 3 12s3.5 7 9 7a9.7 9.7 0 0 0 4-.9" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                )}
-              </button>
-            </div>
-
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--icon-muted)]">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-                  <rect x="4" y="10" width="16" height="10" rx="2" />
-                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                </svg>
-              </span>
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="确认新密码"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="new-password"
-                className="h-12 w-full rounded-[var(--radius-md)] border border-transparent bg-[var(--surface-sunken)] pl-11 pr-4 type-input text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition-colors focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-              />
-            </div>
-
+        <form onSubmit={handleSubmit} noValidate className="mt-7 flex flex-col gap-4">
+          <div className="relative">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--icon-muted)]">
+              <IconLock className="h-[19px] w-[19px]" />
+            </span>
+            <input
+              type={showPassword ? "text" : "password"}
+              aria-label="新密码"
+              placeholder="新密码"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError("");
+              }}
+              autoComplete="new-password"
+              aria-invalid={Boolean(error)}
+              className="h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] pl-11 pr-11 type-input text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition-colors focus:border-[var(--accent)]"
+            />
             <button
-              type="submit"
-              disabled={loading}
-              className="mt-[10px] h-12 w-full rounded-full bg-[var(--text-primary)] type-control text-[var(--text-on-fill)] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "隐藏密码" : "显示密码"}
+              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-[var(--icon-muted)] transition-colors hover:text-[var(--text-primary)]"
             >
-              {loading ? "提交中…" : "重置密码"}
+              {showPassword ? (
+                <IconEyeOff className="h-[19px] w-[19px]" />
+              ) : (
+                <IconEye className="h-[19px] w-[19px]" />
+              )}
             </button>
+          </div>
 
-            <p role="status" className="h-[var(--line-height-caption)] overflow-hidden text-center type-caption text-[var(--danger-text)]">{error}</p>
-          </form>
-        </div>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--icon-muted)]">
+              <IconLock className="h-[19px] w-[19px]" />
+            </span>
+            <input
+              type={showPassword ? "text" : "password"}
+              aria-label="确认新密码"
+              placeholder="确认新密码"
+              value={confirm}
+              onChange={(e) => {
+                setConfirm(e.target.value);
+                setError("");
+              }}
+              autoComplete="new-password"
+              aria-invalid={Boolean(error)}
+              className="h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] pl-11 pr-4 type-input text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none transition-colors focus:border-[var(--accent)]"
+            />
+          </div>
+
+          <p role="alert" className="-mt-1 h-[var(--line-height-caption)] overflow-hidden text-center type-caption text-[var(--danger-text)]">
+            {error}
+          </p>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full"
+            style={{ height: 44 }}
+          >
+            {loading ? "提交中…" : "重置密码"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center type-body">
+          <Link href="/" className="text-[var(--accent-text)] transition-colors hover:text-[var(--accent-hover)] hover:underline">
+            返回登录
+          </Link>
+        </p>
       </div>
     </main>
   );

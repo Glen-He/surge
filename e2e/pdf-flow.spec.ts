@@ -11,6 +11,9 @@ import {
 } from "@/features/sharing/share-credentials";
 import { generateShareToken } from "@/features/sharing/report-share";
 
+// 保持沙箱 iframe 的跨域请求为浏览器原始请求，避免测试代理头触发预检。
+test.use({ extraHTTPHeaders: {} });
+
 const fixture = {
   userId: "",
   reportId: randomUUID(),

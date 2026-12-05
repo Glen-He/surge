@@ -1,5 +1,6 @@
 import type { DisplayMode } from "@/features/reports/display-mode";
 import Link from "next/link";
+import { IconExternalLink } from "@/shared/ui/icons";
 import { shareStatus } from "@/features/sharing/report-share";
 import { ShareManagementEmptyState } from "@/features/sharing/share-management-empty-state";
 import { ShareRowActions } from "@/features/sharing/share-row-actions";
@@ -98,7 +99,7 @@ export function ShareLinksManager({
                 key={report.report_slug}
                 data-share-link-card
                 data-report-slug={report.report_slug}
-                className="flex min-w-0 flex-col rounded-[var(--radius-xl)] bg-[var(--surface)] px-[22px] py-5 shadow-[0_8px_28px_rgba(0,0,0,0.025)] md:px-[30px]"
+                className="flex min-w-0 flex-col rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-[22px] py-5 shadow-[var(--shadow-card)] md:px-[30px]"
                 style={{ height: 280, minHeight: 280, maxHeight: 280 }}
               >
                 <div className="flex items-start gap-3">
@@ -111,7 +112,7 @@ export function ShareLinksManager({
                     >
                       {report.report_title}
                     </Link>
-                    <p className="mt-1 truncate type-caption text-[var(--text-secondary)]">
+                    <p className="mt-1 truncate type-caption tabular-nums text-[var(--text-secondary)]">
                       {report.shares.length} 条链接 · {viewCount} 次浏览
                     </p>
                   </div>
@@ -122,7 +123,7 @@ export function ShareLinksManager({
                   )}
                 </div>
 
-                <div className="mt-4 h-[134px] shrink-0 space-y-1.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mt-4 h-[134px] shrink-0 space-y-1.5 overflow-y-auto">
                   {report.shares.map((share) => {
                     const status = shareStatus(share);
                     const details = [
@@ -145,7 +146,7 @@ export function ShareLinksManager({
                           {STATUS_LABEL[status]}
                         </span>
                         <span
-                          className="min-w-0 flex-1 truncate type-caption text-[var(--text-secondary)]"
+                          className="min-w-0 flex-1 truncate type-caption tabular-nums text-[var(--text-secondary)]"
                         >
                           <time dateTime={share.created_at.toISOString()}>
                             {fmtDate(share.created_at)}
@@ -174,19 +175,7 @@ export function ShareLinksManager({
                     className="inline-flex h-8 w-[96px] items-center justify-center gap-1 rounded-full bg-[var(--accent)] type-control-sm text-[var(--text-on-fill)] transition-colors hover:bg-[var(--accent-hover)]"
                   >
                     {newTab ? "打开网页" : "打开汇报"}
-                    {newTab && (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        className="h-3 w-3"
-                        aria-hidden="true"
-                      >
-                        <path d="M14 5h5v5M19 5l-8 8" />
-                        <path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
-                      </svg>
-                    )}
+                    {newTab && <IconExternalLink className="h-3 w-3" strokeWidth={2} />}
                   </Link>
                 </div>
               </article>

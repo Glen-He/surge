@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
+import { IconCheck } from "@/shared/ui/icons";
 
 /**
  * 轻量步骤指示器：24px 圆点 + 13px 文字 + 细连接线。
@@ -29,15 +30,7 @@ export function StepIndicator({
             <span className="step-item">
               <span className={`step-dot step-dot-${state}`} aria-hidden="true">
                 {state === "done" ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    className="h-[12px] w-[12px]"
-                  >
-                    <path d="m5 13 4 4L19 7" />
-                  </svg>
+                  <IconCheck className="h-[12px] w-[12px]" />
                 ) : (
                   i + 1
                 )}

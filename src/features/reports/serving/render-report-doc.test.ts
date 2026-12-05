@@ -235,6 +235,7 @@ describe("renderReportDoc", () => {
     const stylePos = out.indexOf("scrollbar-width:none");
     expect(stylePos).toBeGreaterThan(headPos);
     expect(stylePos).toBeLessThan(out.indexOf("</head>"));
+    expect(out).toContain("*{scrollbar-width:none}*::-webkit-scrollbar{display:none}");
     expect(out).not.toContain("__surgeReportHeight");
     expect(out).toContain("data-surge-report-header");
     expect(out).toContain("__surgeReportHeaderReady");

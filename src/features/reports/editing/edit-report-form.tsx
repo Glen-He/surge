@@ -26,17 +26,21 @@ export function EditReportForm({
     fd.set("keywords", values.keywords);
     if (file) fd.set("file", file);
 
-    const res = await fetch(`/api/reports/${slug}`, {
-      method: "PATCH",
-      body: fd,
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      return data.error ?? uploadErrorCopy("SAVE_FAILED");
+    try {
+      const res = await fetch(`/api/reports/${slug}`, {
+        method: "PATCH",
+        body: fd,
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        return data.error ?? uploadErrorCopy("SAVE_FAILED");
+      }
+      router.push("/home");
+      router.refresh();
+      return null;
+    } catch {
+      return "网络异常，修改未保存，请重试";
     }
-    router.push("/home");
-    router.refresh();
-    return null;
   }
 
   return (

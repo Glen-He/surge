@@ -11,6 +11,7 @@ import { boardUnlockCookieName, findPublicBoardReport, verifyBoardUnlockProof } 
 import { issueCapability, reportBridgeToken } from "@/features/reports/report-capability";
 import { reportDocumentUrl } from "@/features/reports/serving/report-origin";
 import { getOptionalSession } from "@/features/session/session";
+import { IconChevronLeft, IconClose } from "@/shared/ui/icons";
 
 /** 面板条目的统一授权与展示入口，网页落地页同样受面板策略约束。 */
 export async function BoardReportView({ token, itemId, landing = false }: {
@@ -24,10 +25,13 @@ export async function BoardReportView({ token, itemId, landing = false }: {
   const found = await findPublicBoardReport(token, itemId);
   if (!found) {
     return (
-      <main className="flex min-h-svh items-center justify-center bg-[var(--page-bg)] px-6">
-        <div className="w-full max-w-[400px] rounded-[var(--radius-xl)] bg-[var(--surface)] p-8 text-center shadow-[0_2px_14px_rgba(0,0,0,0.05)]">
-          <h1 className="type-card-title">该汇报已不在分享面板中</h1>
-          <Link href={`/board/${token}`} className="mt-5 inline-flex type-control text-[var(--accent-text)]">返回分享面板</Link>
+      <main className="flex min-h-svh items-center justify-center bg-[var(--page-bg)] px-6 py-12">
+        <div className="status-card text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-sunken)] text-[var(--icon-muted)]">
+            <IconClose className="h-6 w-6" />
+          </div>
+          <h1 className="type-section-title text-[var(--text-primary)]">该汇报已不在分享面板中</h1>
+          <Link href={`/board/${token}`} className="btn-primary mt-6">返回分享面板</Link>
         </div>
       </main>
     );
@@ -63,9 +67,7 @@ export async function BoardReportView({ token, itemId, landing = false }: {
       {found.displayMode === "frame" && <header className="rpt-sys-head">
         <h1 className="rpt-sys-title">{found.reportTitle}</h1>
         <Link href={`/board/${token}`} className="rpt-sys-back">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
+          <IconChevronLeft />
           返回
         </Link>
       </header>}

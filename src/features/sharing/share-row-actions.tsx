@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { CopyIconButton } from "@/shared/ui/copy-feedback-button";
+import { IconClose, IconSliders } from "@/shared/ui/icons";
 import { ShareSettingsModal } from "@/features/sharing/share-settings-modal";
 import { shareClipboardText } from "@/features/sharing/share-copy";
 
-// 分享管理页行操作：设置（有效期/提取码/暂停 + 更换链接）、复制、撤销共用忙碌状态和常驻错误槽。
+// 分享管理页行操作：设置（有效期/提取码/暂停 + 更换链接）、复制、撤销；失败统一通过顶部通知提示，避免遮挡相邻条目。
 export function ShareRowActions({
   shareId,
   token,
@@ -24,7 +26,6 @@ export function ShareRowActions({
 }) {
   const router = useRouter();
   const [revoking, setRevoking] = useState(false);
-  const [error, setError] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
   // 更换链接后的新 token 先本地生效；服务端刷新后 props.token 变成新值，覆盖自动失效
   const [rotated, setRotated] = useState<{ previous: string; token: string } | null>(null);
@@ -33,14 +34,16 @@ export function ShareRowActions({
   async function revoke() {
     if (revoking) return;
     setRevoking(true);
-    setError("");
     try {
       const response = await fetch(`/api/shares/${shareId}`, { method: "DELETE" });
       const data = await response.json().catch(() => null);
-      if (!response.ok) { setError(data?.error ?? "操作失败，请重试"); return; }
+      if (!response.ok) {
+        toast.error(data?.error ?? "操作失败，请重试");
+        return;
+      }
       router.refresh();
     } catch {
-      setError("操作失败，请重试");
+      toast.error("网络异常，请重试");
     } finally {
       setRevoking(false);
     }
@@ -54,20 +57,17 @@ export function ShareRowActions({
         aria-label="分享设置"
         className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--icon-muted)] transition-colors hover:bg-[var(--control-hover)] hover:text-[var(--accent-text)]"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
-          <path d="M4 7h8m4 0h4M4 17h4m4 0h8" />
-          <circle cx="14" cy="7" r="2" />
-          <circle cx="10" cy="17" r="2" />
-        </svg>
+        <IconSliders className="h-4 w-4" />
       </button>
       <CopyIconButton
+        inline
         text={() =>
           shareClipboardText(`${location.origin}/share/${currentToken}`, passcode)
         }
         label="复制链接"
         disabled={!active || disabled || revoking}
-        onCopyError={() => setError("复制失败，请重试")}
-        className="!ml-0 !h-6 !w-6 rounded-full hover:bg-[var(--control-hover)]"
+        onCopyError={() => toast.error("复制失败，请重试")}
+        className="!h-6 !w-6 rounded-full hover:bg-[var(--control-hover)]"
       />
       <button
         type="button"
@@ -75,14 +75,10 @@ export function ShareRowActions({
         disabled={revoking}
         aria-label={revoking ? "正在撤销分享链接" : "撤销分享链接"}
         aria-busy={revoking}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--icon-muted)] transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger-text)] disabled:opacity-40"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--icon-muted)] transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger-text)] disabled:opacity-[var(--disabled-opacity)]"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+        <IconClose className="h-3.5 w-3.5" />
       </button>
-      {/* 报错固定出现在操作图标下方，列表条目间距留出位置且不改变卡片高度。 */}
-      <p role="status" className="absolute right-0 top-full h-[var(--line-height-caption)] truncate type-caption text-[var(--danger-text)]">{error}</p>
 
       {settingsOpen && (
         <ShareSettingsModal

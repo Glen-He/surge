@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ProjectForm, type ProjectFormValues } from "@/features/reports/upload/project-form";
 
-export function NewReportClient() {
+export function NewReportClient({ defaultDate }: { defaultDate: string }) {
   const router = useRouter();
 
   async function submit(values: ProjectFormValues, file: File | null) {
@@ -17,20 +17,24 @@ export function NewReportClient() {
     fd.set("keywords", values.keywords);
     fd.set("file", file!);
 
-    const res = await fetch("/api/reports", { method: "POST", body: fd });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      // 上传/校验类错误（如缺少 report.html）显示在报告文件卡内
-      return data.error ?? "上传失败，请重试";
+    try {
+      const res = await fetch("/api/reports", { method: "POST", body: fd });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        return data.error ?? "上传失败，请重试";
+      }
+      router.push("/home");
+      router.refresh();
+      return null;
+    } catch {
+      return "网络异常，上传未完成，请重试";
     }
-    router.push("/home");
-    router.refresh();
-    return null;
   }
 
   return (
     <ProjectForm
       heading="新建项目"
+      initial={{ date: defaultDate }}
       requireFile
       submitLabel="创建项目"
       submittingLabel="创建中…"

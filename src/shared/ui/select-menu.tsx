@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { IconCheck, IconChevronDown } from "@/shared/ui/icons";
 
 export type SelectMenuOption<T extends string | number> = {
   value: T;
@@ -204,23 +205,16 @@ export function SelectMenu<T extends string | number>({
         disabled={disabled}
         onClick={() => (open ? closeMenu() : openMenu())}
         onKeyDown={onKeyDown}
-        className={`flex h-[40px] w-full items-center justify-between rounded-[var(--radius-md)] border bg-[var(--surface)] px-3 text-left type-input text-[var(--text-primary)] outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`flex h-[40px] w-full items-center justify-between rounded-[var(--radius-md)] border bg-[var(--surface)] px-3 text-left type-input text-[var(--text-primary)] outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)] ${
           open ? "border-[var(--accent)]" : "border-[var(--border-control)] hover:border-[var(--border-hover)]"
         }`}
       >
         <span>{selected?.label ?? ""}</span>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          aria-hidden="true"
+        <IconChevronDown
           className={`h-[14px] w-[14px] shrink-0 text-[var(--icon-muted)] transition-transform duration-150 ${
             open ? "rotate-180" : ""
           }`}
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        />
       </button>
 
       {open &&
@@ -230,7 +224,7 @@ export function SelectMenu<T extends string | number>({
             id={listboxId}
             role="listbox"
             aria-labelledby={controlId}
-            className="animate-fade-in z-[60] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.14),0_2px_8px_rgba(0,0,0,0.05)]"
+            className="animate-fade-in z-[var(--z-popover)] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[var(--shadow-popover)]"
             style={{ position: "fixed", ...(pos ?? { visibility: "hidden" }) }}
           >
             {options.map((option, index) => {
@@ -256,18 +250,7 @@ export function SelectMenu<T extends string | number>({
                   }`}
                 >
                   <span>{option.label}</span>
-                  {isSelected && (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      aria-hidden="true"
-                      className="h-[14px] w-[14px]"
-                    >
-                      <path d="m5 12 4 4L19 6" />
-                    </svg>
-                  )}
+                  {isSelected && <IconCheck className="h-[14px] w-[14px]" />}
                 </button>
               );
             })}

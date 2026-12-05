@@ -11,6 +11,7 @@ import { after } from "next/server";
 import { logger } from "@/infrastructure/logging/logger";
 import { reportDocumentUrl } from "@/features/reports/serving/report-origin";
 import { getOptionalSession } from "@/features/session/session";
+import { IconClose } from "@/shared/ui/icons";
 
 // 分享落地页（无需登录）：
 // - token 无效 / 已过期 → 失效提示页
@@ -36,15 +37,13 @@ export default async function SharePage({
 
   if (!found) {
     return (
-      <main className="flex min-h-svh items-center justify-center bg-[var(--page-bg)] px-6">
-        <div className="w-full max-w-[400px] rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--page-bg)]">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--icon-muted)" strokeWidth="1.8" className="h-6 w-6">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
+      <main className="flex min-h-svh items-center justify-center bg-[var(--page-bg)] px-6 py-12">
+        <div className="status-card text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-sunken)] text-[var(--icon-muted)]">
+            <IconClose className="h-6 w-6" />
           </div>
-          <h1 className="type-card-title text-[var(--text-primary)]">链接无效或已失效</h1>
-          <p className="mt-2 type-caption text-[var(--text-secondary)]">
+          <h1 className="type-section-title text-[var(--text-primary)]">链接无效或已失效</h1>
+          <p className="mt-2 type-body text-[var(--text-secondary)]">
             该分享链接不存在或已过期，请联系分享者获取新链接。
           </p>
         </div>
@@ -97,7 +96,7 @@ export default async function SharePage({
       {found.displayMode === "frame" && <header className="rpt-sys-head">
         <h1 className="rpt-sys-title">{found.reportTitle}</h1>
         <div className="flex h-[40px] shrink-0 items-center">
-          <span className="text-[13px] text-[var(--text-secondary)]">
+          <span className="type-caption text-[var(--text-secondary)]">
             分享页面 · 来自 SURGE 工作汇报系统
           </span>
         </div>

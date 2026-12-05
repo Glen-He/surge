@@ -26,7 +26,7 @@ export function ReportCardLink({
       draggable={false}
       role={draggable ? "link" : undefined}
       aria-roledescription={draggable ? "可排序项目" : undefined}
-      className={`flex h-[208px] flex-col justify-between overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.015),0_10px_30px_rgba(0,0,0,0.018)] transition-[box-shadow] duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover/report-card:shadow-[0_8px_24px_rgba(0,0,0,0.06)] ${
+      className={`flex h-[208px] flex-col justify-between overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] transition-[box-shadow] duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover/report-card:shadow-[var(--shadow-card-hover)] ${
         draggable
           ? "report-card-touch-activator cursor-grab active:cursor-grabbing"
           : ""
@@ -57,7 +57,7 @@ export function ReportCardLink({
           {report.desc}
         </p>
       </div>
-      <div className="mt-2 translate-y-1 type-control-sm text-[var(--accent-text)] opacity-0 transition-all group-hover/report-card:translate-y-0 group-hover/report-card:opacity-100 max-sm:translate-y-0 max-sm:opacity-100">
+      <div className="mt-2 translate-y-1 type-control-sm text-[var(--accent-text)] opacity-0 transition-all group-hover/report-card:translate-y-0 group-hover/report-card:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 max-sm:translate-y-0 max-sm:opacity-100">
         {report.displayMode === "bare" ? "查看网页" : "查看报告"}
       </div>
     </Link>

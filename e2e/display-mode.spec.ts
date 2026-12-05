@@ -19,7 +19,7 @@ const websiteHtml = `<!doctype html><html><head><meta charset="utf-8"><style>htm
 test.beforeAll(async () => {
   const context = await auth.$context;
   fixture.userId = (await context.internalAdapter.createUser({ name: "Website test", email: fixture.email, emailVerified: true }, { method: "test" })).id;
-  await db.query(`INSERT INTO account (id, issuer, "accountId", "providerId", "userId", password, "updatedAt") VALUES ($1, 'local:credential', $2, 'credential', $2, $3, NOW())`, [randomUUID(), fixture.userId, await context.password.hash(fixture.password)]);
+  await db.query(`INSERT INTO account (id, "accountId", "providerId", "userId", password, "updatedAt") VALUES ($1, $2, 'credential', $2, $3, NOW())`, [randomUUID(), fixture.userId, await context.password.hash(fixture.password)]);
 });
 
 test.afterAll(async () => {

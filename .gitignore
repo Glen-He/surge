@@ -52,10 +52,12 @@ compose.dev.yml
 tmp/
 
 # 运行时用户数据由 REPORTS_DATA_DIR 指向 checkout 外部目录，不进 Git。
-!reports/_shared/
-# 汇报制作工作区（源文件与上传记录）不入库，只跟踪通用制作规范。
-workshop/*
-!workshop/README.md
+/reports/*
+!/reports/_shared/
+!/reports/demo-templates/
+# 汇报制作源文件、上传台账与内部运维手册仅保留在本地。
+/workshop/
+/docs/local-deploy-runbook.md
 .runtime/
 
 # 本地笔记

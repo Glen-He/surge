@@ -55,6 +55,8 @@ function DeleteAccountDialog({
       // 游客模式：响应体直接携带验证码，立即显示（事件驱动，无轮询）
       showGuestOtpFromResponse(data);
       otpRef.current?.focus({ preventScroll: true });
+    } catch {
+      setError("网络异常，请重试");
     } finally {
       setOtpSending(false);
     }
@@ -76,13 +78,15 @@ function DeleteAccountDialog({
         return;
       }
       onScheduled();
+    } catch {
+      setError("网络异常，请重试");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <Modal open onClose={onClose} title="删除账号？" busy={loading} plainHeader>
+    <Modal open onClose={onClose} title="删除账号？" busy={loading}>
       <p className="type-body text-[var(--text-secondary)]">
         申请后账号进入 15 天冷却期，期间可正常登录并随时取消；冷却期结束后，账号及名下全部报告与数据将被永久删除，无法恢复。请先完成邮箱验证。
       </p>

@@ -16,8 +16,7 @@ export async function registerNodeRuntime() {
   validateUploadGateSettings();
   const { withSchemaInitializationLock } = await import("@/infrastructure/database/schema-initialization");
   await withSchemaInitializationLock(async () => {
-    // Better Auth 1.7 在 account identity 上新增 issuer。存量数据必须先完成
-    // 语义回填，再交给认证库补齐索引等结构，不能直接添加必填列。
+    // Better Auth 1.7.3 起不再写入 issuer，先清理存量表再执行认证库迁移。
     const { ensureBetterAuthSchemaCompatible } = await import(
       "@/infrastructure/auth/better-auth-migration"
     );

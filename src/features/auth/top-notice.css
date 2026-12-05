@@ -4,7 +4,7 @@
   position: fixed;
   left: 50%;
   top: 24px;
-  z-index: 120;
+  z-index: var(--z-toast);
   opacity: 0;
   transform: translate3d(-50%, -12px, 0);
   transition:

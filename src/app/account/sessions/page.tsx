@@ -1,21 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/shared/ui/page-header";
+import { IconChevronLeft } from "@/shared/ui/icons";
 import { listActiveAccountSessions } from "@/features/account/account-sessions";
 import { isGuestEmail } from "@/features/auth/guest/guest-identity";
 import { requireSession } from "@/features/session/session";
 import { SessionsManager } from "@/features/account/ui/sessions-manager";
 
-const ICON_BACK = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className="h-[15px] w-[15px]"
-  >
-    <path d="M15 18l-6-6 6-6" />
-  </svg>
-);
+const ICON_BACK = <IconChevronLeft className="h-[15px] w-[15px]" />;
 
 export default async function AccountSessionsPage() {
   const session = await requireSession();
@@ -29,17 +21,15 @@ export default async function AccountSessionsPage() {
   return (
     <main className="min-h-svh bg-[var(--page-bg)] text-[var(--text-primary)] antialiased">
       <div className="account-shell">
-        <div className="mb-[42px] flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="type-page-title tracking-[-0.02em] text-[var(--text-primary)]">
-              登录设备
-            </h1>
-          </div>
-          <Link href="/account" className="btn-light shrink-0">
-            {ICON_BACK}
-            返回
-          </Link>
-        </div>
+        <PageHeader
+          title="登录设备"
+          actions={
+            <Link href="/account" className="btn-light">
+              {ICON_BACK}
+              返回
+            </Link>
+          }
+        />
 
         <SessionsManager initialSessions={sessions} />
       </div>

@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CardHead } from "@/shared/ui/card-head";
+import {
+  IconChevronRight,
+  IconClock,
+  IconLock,
+  IconMail,
+  IconMonitor,
+  IconUser,
+} from "@/shared/ui/icons";
 import { EmailChangeModal } from "@/features/account/ui/email-change-modal";
 import { PasswordChangeModal } from "@/features/account/ui/password-change-modal";
 import { SignOutModal } from "@/features/account/ui/sign-out-modal";
@@ -45,17 +53,9 @@ function GuestCountdown({ expiresAt }: { expiresAt: string }) {
     // 深浅对比聚焦视线，不引入新颜色/容器框。
     // 文字列总高 ≈ 24 + 10 + 21 = 55px < 头像 56px，行高不变 → 卡片高度不增
     <div className="mt-[10px] flex items-center gap-1.5 type-caption text-[var(--text-secondary)]">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke={urgent ? "var(--danger-text)" : "currentColor"}
-        strokeWidth={1.8}
-        className="h-[15px] w-[15px] shrink-0"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3.5 2" />
-      </svg>
+      <IconClock
+        className={`h-[15px] w-[15px] shrink-0 ${urgent ? "text-[var(--danger-text)]" : ""}`}
+      />
       游客会话剩余
       <span
         className="type-label"
@@ -72,39 +72,11 @@ function GuestCountdown({ expiresAt }: { expiresAt: string }) {
   );
 }
 
-const ICON_USER = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[19px] w-[19px]">
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" />
-  </svg>
-);
-
-const ICON_MAIL = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[19px] w-[19px]">
-    <rect x="3" y="5" width="18" height="14" rx="3" />
-    <path d="m3 7 9 6 9-6" />
-  </svg>
-);
-
-const ICON_LOCK = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[19px] w-[19px]">
-    <rect x="4" y="10" width="16" height="10" rx="2" />
-    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-  </svg>
-);
-
-const ICON_DEVICE = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[19px] w-[19px]">
-    <rect x="3" y="4" width="18" height="14" rx="2" />
-    <path d="M8 20h8" />
-  </svg>
-);
-
-const ICON_CHEVRON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-[14px] w-[14px]">
-    <path d="m9 6 6 6-6 6" />
-  </svg>
-);
+const ICON_USER = <IconUser className="h-[19px] w-[19px]" />;
+const ICON_MAIL = <IconMail className="h-[19px] w-[19px]" />;
+const ICON_LOCK = <IconLock className="h-[19px] w-[19px]" />;
+const ICON_DEVICE = <IconMonitor className="h-[19px] w-[19px]" />;
+const ICON_CHEVRON = <IconChevronRight className="h-[14px] w-[14px]" />;
 
 export function AccountForm({
   email,
@@ -133,6 +105,8 @@ export function AccountForm({
   const [openDelete, setOpenDelete] = useState(false);
   const [signOutLoading, setSignOutLoading] = useState(false);
   const [signOutError, setSignOutError] = useState("");
+  const [cancelingDeletion, setCancelingDeletion] = useState(false);
+  const [cancelDeletionError, setCancelDeletionError] = useState("");
 
   // 冷却期截止日期 = 申请时间 + 15 天
   const deletionLabel = (() => {
@@ -142,8 +116,26 @@ export function AccountForm({
   })();
 
   async function handleCancelDeletion() {
-    await fetch("/api/account/deletion/cancel", { method: "POST" });
-    router.refresh();
+    if (cancelingDeletion) return;
+    setCancelingDeletion(true);
+    setCancelDeletionError("");
+    try {
+      const response = await fetch("/api/account/deletion/cancel", {
+        method: "POST",
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as
+          | { error?: string }
+          | null;
+        setCancelDeletionError(data?.error ?? "取消删除失败，请重试");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setCancelDeletionError("网络异常，请重试");
+    } finally {
+      setCancelingDeletion(false);
+    }
   }
 
   async function handleSignOut() {
@@ -187,7 +179,7 @@ export function AccountForm({
         <section className="account-card">
           <CardHead icon={ICON_USER} title="账号信息" />
           <div className="card-main flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] type-section-title text-[var(--text-on-fill)]">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] type-section-title text-[var(--accent-text)]">
               {email.slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0">
@@ -198,20 +190,21 @@ export function AccountForm({
             </div>
           </div>
           <div className="card-action-wrap">
-            <p className="mt-4 min-h-[1.375rem] text-right type-caption text-[var(--danger-text)]">
-              {deletionRequestedAt
-                ? `已申请删除，${deletionLabel} 前可取消。`
-                : null}
+            <p className="mt-4 min-h-[var(--line-height-caption)] text-right type-caption text-[var(--danger-text)]">
+              {cancelDeletionError ||
+                (deletionRequestedAt
+                  ? `已申请删除，${deletionLabel} 前可取消。`
+                  : null)}
             </p>
             <div className="card-action">
               {deletionRequestedAt ? (
                 <button
                   type="button"
+                  disabled={cancelingDeletion}
                   onClick={() => void handleCancelDeletion()}
-                  className="btn-action"
+                  className="btn-action disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]"
                 >
-                  取消删除
-                  {ICON_CHEVRON}
+                  {cancelingDeletion ? "取消中…" : "取消删除"}
                 </button>
               ) : (
                 <button
@@ -220,7 +213,6 @@ export function AccountForm({
                   className="btn-action-danger"
                 >
                   删除账号
-                  {ICON_CHEVRON}
                 </button>
               )}
             </div>
@@ -247,7 +239,6 @@ export function AccountForm({
                 className="btn-action"
               >
                 修改邮箱
-                {ICON_CHEVRON}
               </button>
             </div>
           </div>
@@ -275,7 +266,6 @@ export function AccountForm({
                 className="btn-action"
               >
                 修改密码
-                {ICON_CHEVRON}
               </button>
             </div>
           </div>
@@ -301,10 +291,9 @@ export function AccountForm({
                 <button
                   type="button"
                   onClick={() => setOpenSignOut(true)}
-                  className="btn-action"
+                  className="btn-action-danger"
                 >
                   退出登录
-                  {ICON_CHEVRON}
                 </button>
               ) : (
                 <>
@@ -314,7 +303,6 @@ export function AccountForm({
                     className="btn-action-danger"
                   >
                     退出登录
-                    {ICON_CHEVRON}
                   </button>
                   <Link href="/account/sessions" className="btn-action">
                     管理设备
@@ -359,6 +347,7 @@ export function AccountForm({
           setSignOutError("");
         }}
         onConfirm={handleSignOut}
+        isGuest={Boolean(guestExpiresAt)}
         loading={signOutLoading}
         error={signOutError}
       />

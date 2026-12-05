@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { IconClose } from "@/shared/ui/icons";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -28,7 +29,6 @@ export function Modal({
   title,
   busy = false,
   dirty = false,
-  plainHeader = false,
   wide = false,
   bodyClassName = "",
   children,
@@ -40,8 +40,6 @@ export function Modal({
   busy?: boolean;
   /** 存在关闭后会丢失的填写内容时传 true，关闭前先确认 */
   dirty?: boolean;
-  /** 为 true 时标题下不显示分隔线 */
-  plainHeader?: boolean;
   /** 宽内容（如 PDF 阅读器）使用的大号布局 */
   wide?: boolean;
   /** 多步骤内容可预留统一高度，后续变化只在 body 内部滚动 */
@@ -200,7 +198,7 @@ export function Modal({
       role="dialog"
       aria-modal="true"
       aria-labelledby={title != null ? titleId : undefined}
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center"
       style={
         visibleRect
           ? ({ top: `${visibleRect.top}px`, height: `${visibleRect.height}px` } as CSSProperties)
@@ -217,9 +215,7 @@ export function Modal({
         tabIndex={-1}
         className={`security-modal ${wide ? "security-modal-wide" : ""} animate-fade-up relative z-10 outline-none`}
       >
-        <header
-          className={`security-modal-header ${plainHeader ? "security-modal-header-plain" : ""}`}
-        >
+        <header className="security-modal-header">
           <h2 id={titleId} className="security-modal-title">{title}</h2>
           <button
             type="button"
@@ -228,15 +224,7 @@ export function Modal({
             aria-label="关闭"
             className="security-modal-close"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-[16px] w-[16px]"
-            >
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <IconClose className="h-[15px] w-[15px]" />
           </button>
         </header>
         <div className={`security-modal-body ${bodyClassName}`}>

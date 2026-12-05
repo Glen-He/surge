@@ -2,7 +2,8 @@
 .project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  /* 显式保留内容高度，避免 WebKit 在视口改变后沿用旧的网格行高。 */
+  grid-auto-rows: minmax(max-content, 1fr);
   gap: 24px;
 }
 
@@ -14,9 +15,7 @@
   background: var(--surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.015),
-    0 10px 30px rgba(0, 0, 0, 0.018);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
 }
@@ -197,7 +196,9 @@ textarea.project-input {
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
   color: var(--text-primary);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .file-size {
@@ -232,6 +233,7 @@ textarea.project-input {
 
 .page-actions-error {
   margin-right: auto;
+  min-height: var(--line-height-caption);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
   font-weight: var(--font-weight-regular);
@@ -263,7 +265,8 @@ textarea.project-input {
 }
 
 .btn-create:disabled {
-  opacity: 0.5;
+  background: var(--control-bg);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 
@@ -279,15 +282,15 @@ textarea.project-input {
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
+    border-color 0.15s ease;
 }
 
 .btn-cancel-page:hover {
   background: var(--control-hover);
-  color: var(--text-primary);
+  border-color: var(--border-hover);
 }
 
 /* 输入框错误态：只改边框颜色，不产生红色外发光 */
@@ -407,7 +410,6 @@ textarea.project-input {
 @media (max-width: 768px) {
   .project-grid {
     grid-template-columns: 1fr;
-    grid-auto-rows: 1fr;
     gap: 16px;
   }
 

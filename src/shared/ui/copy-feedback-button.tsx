@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { IconCheck, IconCopy } from "@/shared/ui/icons";
 
 const COPY_FEEDBACK_MS = 2_000;
 const CLIPBOARD_TIMEOUT_MS = 800;
@@ -142,39 +143,16 @@ export function CopyIconButton({
       aria-label={copied ? copiedLabel : label}
       data-copy-variant="icon"
       data-copy-state={copied ? "copied" : "idle"}
-      className={`${inline ? "" : "ml-1"} inline-flex h-5 w-5 shrink-0 items-center justify-center text-[var(--icon-muted)] transition-colors hover:text-[var(--accent)] focus-visible:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+      className={`${inline ? "" : "ml-1"} inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--icon-muted)] transition-colors hover:bg-[var(--control-bg)] hover:text-[var(--accent)] focus-visible:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)] ${className}`}
       style={copied ? { color: "var(--success)" } : undefined}
     >
       {/* 两个图标必须同尺寸：按钮是 inline-flex（默认 baseline 对齐），内联元素的基线
           取自身内容底边，图标高度一变，外层文字行高就会跟着变 0.5px，导致整行文字与
           下方元素上下跳动。对号放大到 15px 并等比减细描边（2.2 ≈ 原 14px/2.4 的视觉粗细）。 */}
       {copied ? (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-[15px] w-[15px]"
-          aria-hidden="true"
-        >
-          <path d="m5 13 4 4L19 7" />
-        </svg>
+        <IconCheck className="h-[15px] w-[15px]" />
       ) : (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-[15px] w-[15px]"
-          aria-hidden="true"
-        >
-          <rect x="9" y="9" width="11" height="11" rx="2" />
-          <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-        </svg>
+        <IconCopy className="h-[15px] w-[15px]" />
       )}
     </button>
   );

@@ -44,8 +44,8 @@ test.beforeAll(async () => {
   const passwordHash = await context.password.hash(fixture.password);
   await db.query(
     `INSERT INTO account
-       (id, issuer, "accountId", "providerId", "userId", password, "updatedAt")
-     VALUES ($1, 'local:credential', $2, 'credential', $2, $3, NOW())`,
+       (id, "accountId", "providerId", "userId", password, "updatedAt")
+     VALUES ($1, $2, 'credential', $2, $3, NOW())`,
     [randomUUID(), user.id, passwordHash],
   );
   const reportHtml =

@@ -9,6 +9,7 @@ import { GuestSessionWatcher } from "@/features/auth/guest/guest-toasts";
 import { isGuestEmail } from "@/features/auth/guest/guest-identity";
 import { getGuestExpiry } from "@/features/guest/guest-sandbox";
 import { reportDocumentUrl } from "@/features/reports/serving/report-origin";
+import { IconChevronLeft } from "@/shared/ui/icons";
 
 // 报告查看器（登录态）：只负责系统头（标题/分享/返回）+ 签发 capability。
 // 报告本体经 /report/<cap>/ 虚拟目录原样输出（capability 即 iframe 及其子资源
@@ -50,9 +51,7 @@ export default async function ReportPage({
           <div className="flex shrink-0 items-center gap-2.5">
             <ReportShareButton slug={slug} title={report.title} />
             <Link href="/home" className="rpt-sys-back">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
+              <IconChevronLeft />
               返回
             </Link>
           </div>

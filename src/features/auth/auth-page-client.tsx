@@ -16,6 +16,13 @@ import { PASSWORD_RULE_TEXT } from "@/features/auth/password-policy";
 import { inviteCodeFromFragment } from "@/features/auth/invite-link";
 import { OtpCodeInput } from "@/features/auth/otp-code-input";
 import { Modal } from "@/shared/ui/modal/modal";
+import {
+  IconEye,
+  IconEyeOff,
+  IconGift,
+  IconLock,
+  IconMail,
+} from "@/shared/ui/icons";
 import { isOtpCode } from "@/features/auth/otp-code";
 import {
   GUEST_WELCOME_KEY,
@@ -31,26 +38,9 @@ const INITIAL_LOGIN_STATE: PasswordLoginState = {
   submissionId: 0,
 };
 
-const ICON_MAIL = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]">
-    <rect x="3" y="5" width="18" height="14" rx="3" />
-    <path d="m3 7 9 6 9-6" />
-  </svg>
-);
-
-const ICON_LOCK = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]">
-    <rect x="4" y="10" width="16" height="10" rx="2" />
-    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-  </svg>
-);
-
-const ICON_INVITE = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]">
-    <path d="M5 8h14v11H5z" />
-    <path d="M4 8h16M12 8v11M7.5 8C5 6 6.5 3.5 8.5 4.2 10 4.7 11 6.2 12 8M16.5 8C19 6 17.5 3.5 15.5 4.2 14 4.7 13 6.2 12 8" />
-  </svg>
-);
+const ICON_MAIL = <IconMail className="h-[18px] w-[18px]" />;
+const ICON_LOCK = <IconLock className="h-[18px] w-[18px]" />;
+const ICON_INVITE = <IconGift className="h-[18px] w-[18px]" />;
 
 /**
  * 登录/注册页。本组件只负责表单 UI 与输入校验，
@@ -94,7 +84,9 @@ export function AuthPageClient({
   const formRef = useRef<HTMLFormElement | null>(null);
 
   const isSignUp = mode === "signup";
+  const registrationClosed = isSignUp && !registrationOpen;
   const authBusy = loading || guestLoading || loginPending || loginState.ok;
+  const fieldsDisabled = authBusy || registrationClosed;
   const otpModalVisible = isSignUp && otpSent && otpModalOpen;
   const visibleError =
     error ||
@@ -287,9 +279,11 @@ export function AuthPageClient({
                 {isSignUp ? "创建账号" : "欢迎回来"}
               </h1>
               <p className="auth-subtitle">
-                {isSignUp
-                  ? "开始使用工作汇报系统"
-                  : "登录你的账号继续使用工作汇报系统"}
+                {registrationClosed
+                  ? "当前暂未开放注册，可使用已有账号或游客登录"
+                  : isSignUp
+                    ? "开始使用工作汇报系统"
+                    : "登录你的账号继续使用工作汇报系统"}
               </p>
 
               {/* 分段切换（登录 / 注册）——滑块按可用宽度计算，天然对称 */}
@@ -366,7 +360,7 @@ export function AuthPageClient({
                           }}
                           onBlur={() => setEmailError(validateEmail(email))}
                           autoComplete="email"
-                          disabled={authBusy}
+                          disabled={fieldsDisabled}
                           className={`auth-input ${emailError ? "auth-input-error" : ""}`}
                         />
                         <label className="auth-floating-label" htmlFor="auth-email">
@@ -397,7 +391,7 @@ export function AuthPageClient({
                           autoComplete={
                             isSignUp ? "new-password" : "current-password"
                           }
-                          disabled={authBusy}
+                          disabled={fieldsDisabled}
                           className="auth-input auth-input-pw"
                         />
                         <label
@@ -409,21 +403,14 @@ export function AuthPageClient({
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          disabled={authBusy}
+                          disabled={fieldsDisabled}
                           aria-label={showPassword ? "隐藏密码" : "显示密码"}
                           className="auth-eye"
                         >
                           {showPassword ? (
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]">
-                              <path d="M3 3l18 18" />
-                              <path d="M10.6 10.7a2 2 0 0 0 2.7 2.7" />
-                              <path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c5.5 0 9 7 9 7a17 17 0 0 1-2.6 3.2M6.6 6.6A17 17 0 0 0 3 12s3.5 7 9 7a9.7 9.7 0 0 0 4-.9" />
-                            </svg>
+                            <IconEyeOff className="h-[18px] w-[18px]" />
                           ) : (
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]">
-                              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                              <circle cx="12" cy="12" r="3" />
-                            </svg>
+                            <IconEye className="h-[18px] w-[18px]" />
                           )}
                         </button>
                     </div>
@@ -461,7 +448,7 @@ export function AuthPageClient({
                               spellCheck={false}
                               readOnly={inviteLocked}
                               aria-readonly={inviteLocked}
-                              disabled={authBusy || !isSignUp}
+                              disabled={fieldsDisabled}
                               className={`auth-input auth-input-code ${inviteError ? "auth-input-error" : ""}`}
                             />
                             <label
@@ -530,7 +517,6 @@ export function AuthPageClient({
                 onClose={() => setOtpModalOpen(false)}
                 title="验证邮箱"
                 busy={loading}
-                plainHeader
               >
                 <p className="type-body text-[var(--text-secondary)]">
                   验证码已发送至{" "}

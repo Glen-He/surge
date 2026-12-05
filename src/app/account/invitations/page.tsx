@@ -1,47 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CardHead } from "@/shared/ui/card-head";
+import { IconChevronLeft, IconGift, IconUserPlus } from "@/shared/ui/icons";
+import { PageHeader } from "@/shared/ui/page-header";
 import { isGuestEmail } from "@/features/auth/guest/guest-identity";
 import { getRegistrationInvite } from "@/features/auth/registration-invites";
 import { requireSession } from "@/features/session/session";
 
-const ICON_BACK = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className="h-[15px] w-[15px]"
-  >
-    <path d="M15 18l-6-6 6-6" />
-  </svg>
-);
-
-const ICON_INVITE = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    className="h-[19px] w-[19px]"
-  >
-    <path d="M5 8h14v11H5z" />
-    <path d="M4 8h16M12 8v11M7.5 8C5 6 6.5 3.5 8.5 4.2 10 4.7 11 6.2 12 8M16.5 8C19 6 17.5 3.5 15.5 4.2 14 4.7 13 6.2 12 8" />
-  </svg>
-);
-
-const ICON_REWARD = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    className="h-[19px] w-[19px]"
-  >
-    <path d="M5 8h14v12H5zM4 8h16M12 8v12" />
-    <path d="M7.5 8C5 6 6.5 3.5 8.5 4.2 10 4.7 11 6.2 12 8M16.5 8C19 6 17.5 3.5 15.5 4.2 14 4.7 13 6.2 12 8" />
-  </svg>
-);
+const ICON_BACK = <IconChevronLeft className="h-[15px] w-[15px]" />;
+const ICON_INVITE = <IconUserPlus className="h-[19px] w-[19px]" />;
+const ICON_REWARD = <IconGift className="h-[19px] w-[19px]" />;
 
 export default async function InvitationDetailsPage() {
   const session = await requireSession();
@@ -57,17 +25,15 @@ export default async function InvitationDetailsPage() {
   return (
     <main className="min-h-svh bg-[var(--page-bg)] text-[var(--text-primary)] antialiased">
       <div className="account-shell">
-        <div className="mb-[42px] flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="type-page-title tracking-[-0.02em] text-[var(--text-primary)]">
-              邀请详情
-            </h1>
-          </div>
-          <Link href="/account" className="btn-light shrink-0">
-            {ICON_BACK}
-            返回
-          </Link>
-        </div>
+        <PageHeader
+          title="邀请详情"
+          actions={
+            <Link href="/account" className="btn-light">
+              {ICON_BACK}
+              返回
+            </Link>
+          }
+        />
 
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
           <section className="account-card">
@@ -88,13 +54,13 @@ export default async function InvitationDetailsPage() {
                 <p className="type-caption text-[var(--text-secondary)]">
                   已注册人数
                 </p>
-                <p className="mt-1.5 type-subtitle text-[var(--text-primary)]">
+                <p className="mt-1.5 type-subtitle tabular-nums text-[var(--text-primary)]">
                   {invite?.useCount ?? 0} 人
                 </p>
               </div>
             </div>
             <p className="mt-5 type-caption text-[var(--text-secondary)]">
-              邀请码的生成、更换、撤销和复制仍在“账号与安全”页面完成。
+              邀请码的生成、更换、撤销和复制仍在「账号与安全」页面完成。
             </p>
           </section>
 

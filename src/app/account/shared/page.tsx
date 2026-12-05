@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PageHeader } from "@/shared/ui/page-header";
+import { IconChevronLeft } from "@/shared/ui/icons";
 import { listAllShares } from "@/features/sharing/report-share";
 import { requireSession } from "@/features/session/session";
 import { listShareBoardsWithItems } from "@/features/sharing/share-board";
@@ -17,20 +19,15 @@ export default async function SharesPage() {
   return (
     <main className="min-h-svh bg-[var(--page-bg)] text-[var(--text-primary)] antialiased">
       <div className="account-shell">
-        {/* 页头 + 返回（与用户中心同一视觉轴） */}
-        <div className="mb-[42px] flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-          <div className="min-w-0">
-            <h1 className="whitespace-nowrap type-page-title tracking-[-0.02em] text-[var(--text-primary)]">
-              分享管理
-            </h1>
-          </div>
-          <Link href="/home" className="btn-light">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-[15px] w-[15px]">
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-            返回
-          </Link>
-        </div>
+        <PageHeader
+          title="分享管理"
+          actions={
+            <Link href="/home" className="btn-light">
+              <IconChevronLeft className="h-[15px] w-[15px]" />
+              返回
+            </Link>
+          }
+        />
 
         <ShareBoardsManager
           initialBoards={boards.map((board) => ({

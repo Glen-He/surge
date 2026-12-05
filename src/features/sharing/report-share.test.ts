@@ -28,7 +28,10 @@ beforeEach(() => {
   vi.stubEnv("SHARE_SECRET", "share-proof-test-secret-at-least-32-characters");
 });
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 
 describe("generateShareToken", () => {
   it("生成长度 8 的小写字母数字 token", () => {
@@ -193,7 +196,9 @@ describe("分享面板边界", () => {
 
   it("面板档位换算到期时刻，非法档位抛业务错误", () => {
     const day = 24 * 60 * 60 * 1000;
-    expect(boardExpiryFromDays(30)).toEqual(new Date(Date.now() + 30 * day));
+    const now = Date.UTC(2026, 8, 27);
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    expect(boardExpiryFromDays(30)).toEqual(new Date(now + 30 * day));
     expect(boardExpiryFromDays(0)).toBeNull();
     expect(() => boardExpiryFromDays(3)).toThrowError(/BOARD_EXPIRY_INVALID/);
   });

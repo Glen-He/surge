@@ -35,9 +35,10 @@ export default function GlobalError({
               padding: 32,
               boxSizing: "border-box",
               borderRadius: "var(--radius-xl, 22px)",
+              border: "1px solid rgba(0,0,0,0.06)",
               background: "white",
               textAlign: "center",
-              boxShadow: "0 12px 36px rgba(0,0,0,0.08)",
+              boxShadow: "0 1px 2px rgba(0,0,0,0.015), 0 10px 30px rgba(0,0,0,0.018)",
             }}
           >
             <h1 style={{ margin: 0, color: "#1d1d1f", fontSize: "var(--font-size-section-title, 20px)", lineHeight: "var(--line-height-section-title, 28px)", fontWeight: "var(--font-weight-semibold, 600)" }}>
@@ -60,12 +61,13 @@ export default function GlobalError({
                 alignItems: "center",
                 justifyContent: "center",
                 marginTop: 24,
-                height: 40,
-                padding: "0 22px",
+                height: 42,
+                padding: "0 20px",
+                minWidth: 104,
                 boxSizing: "border-box",
                 border: 0,
                 borderRadius: 999,
-                background: "#1d1d1f",
+                background: "#0071e3",
                 color: "white",
                 fontSize: "var(--font-size-body, 14px)",
                 lineHeight: "var(--line-height-body, 22px)",

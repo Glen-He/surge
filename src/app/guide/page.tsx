@@ -3,65 +3,54 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CopyPillButton } from "@/shared/ui/copy-feedback-button";
+import { CodeBlock } from "@/shared/ui/code-block";
+import {
+  IconChevronLeft,
+  IconInfo,
+  IconLock,
+  IconUpload,
+} from "@/shared/ui/icons";
+import { PageHeader } from "@/shared/ui/page-header";
+import { SectionTitle } from "@/shared/ui/section-title";
 
 // 汇报页制作指南：从 Home 页头 / 新建项目页进入
 // 视觉与 account-shell 体系一致（1080px 轨道、白卡 22px 圆角）；
 // 操作和选中态统一引用平台的语义颜色变量。
 
-const PROMPT = `请根据我提供的工作材料，制作一份可上传到汇报平台的 HTML 数据汇报。先理解材料、汇报目的和读者，再选择合适的信息结构与视觉表达；材料不足时先向我确认，不得编造材料之外的数据。
+const PROMPT = `请根据我提供的工作材料，制作一份可上传到汇报平台的 HTML 数据汇报。先理解材料、汇报目的和读者，再设计合适的信息结构与视觉表达；材料不足时先向我确认，不得编造材料之外的数据。
 
-一、设计边界
-除下方明确写明的平台外壳、运行环境和交付要求外，页面内部设计不设统一模板。卡片内部的内容组织、列数、层级、内嵌元素的 padding 与间距、字号、配色、编号方式、图表类型、图例位置和交互方式，都由你根据材料自由决定。不要为了套用固定版式而牺牲内容表达。
+一、设计自由度与视觉协调
+除下方明确写明的页面外壳、视觉协调建议、运行环境和交付要求外，卡片内部的版式、列数、层级、图表类型与交互方式由你根据材料自由设计，不要套用僵硬模板。
 
-二、产物
-1. 把结果生成在同一个文件夹里，主文件必须命名为 report.html，使用 UTF-8 编码并以中文呈现。
-2. 只有一个 report.html 时可直接交付；如果还有数据、样式、脚本、图片、字体、PDF 或其他资源，也放在同一文件夹或其子目录中，并使用相对路径引用。
-3. 多文件产物上传时需要压缩为 zip，report.html 必须位于 zip 根目录，不能只把外层文件夹整体放进压缩包。
+二、页面外壳与视觉协调（与平台风格保持和谐）
+1. 页面背景使用 #f5f5f7，主内容区宽度 1280px 并水平居中；最外层容器不要设左右 padding，使内容外沿与平台顶部菜单的 1280px 对齐。
+2. 内容由白色圆角大卡片承载（圆角 22–24px、无重阴影），第一张卡距顶 26px、卡间间距 26px、末卡距底 72px，卡片四边内边距建议 50px。
+3. 不要重复制作页面级大标题、页头、返回按钮、分享按钮或 Logo，平台会在上方统一提供。
+4. 整体保持浅色极简基调：主文字 #1d1d1f、次要说明 #6e6e73、内嵌浅底 #f9f9fb、强调色克制（如 #0071e3 或 #385f8b），避免暗黑风格或高饱和装饰。
+5. 卡片内部优先用留白或极浅色块分组，少用硬分割线；使用系统无衬线字体，表格和指标数字开启等宽数字（tabular-nums）。
+6. 按钮建议使用胶囊圆角，弹窗居中并配浅灰轻模糊遮罩；正文与表格随页面自然滚动，尽量避免卡片内出现多余的子滚动条。
 
-三、平台页面外壳
-1. 页面背景使用 #f5f5f7。
-2. 主要内容区宽度为 1280px，水平居中；最外层页面容器不要设置左右 padding，使内容外沿与平台顶部菜单的 1280px 内容线对齐。
-3. 汇报内容由白色圆角大卡片承载。第一张大卡片距页面顶部 26px，相邻大卡片之间间距 26px，最后一张大卡片距页面底部 72px；每张大卡片的 padding 均为 50px。
-4. 不要重复制作页面级大标题、页头、返回按钮、分享按钮或 Logo，平台会在汇报上方统一提供标题和导航。
-5. 包内资源使用相对路径，例如 ./images/a.png，不要使用以 / 开头的站点根路径。
+三、产物与打包
+1. 输出在同一个文件夹中，主文件必须命名为 report.html，使用 UTF-8 编码、中文呈现。
+2. 仅单个 report.html 可直接上传；若包含数据、样式、脚本、图片、视频或 PDF 等辅助文件，放入同一文件夹或子目录并以相对路径引用（如 ./images/a.png，不要用 / 开头路径）。
+3. 多文件上传时需打包为 zip，report.html 必须位于 zip 根目录，不要把外层文件夹整体压入包内。
 
-四、运行环境
-1. 页面可以使用 HTML、CSS、JavaScript、Canvas、SVG、WebGL、相对路径资源、fetch("./data.json")、包内音视频、PDF、下载、由用户触发的外链或新标签页，以及 Blob Worker。
-2. 页面运行在隔离沙箱中，不要依赖 Cookie、localStorage、IndexedDB、Service Worker、主站 API、顶层页面跳转、剪贴板读取、摄像头、麦克风、定位或其他设备权限。需要保存的页内交互状态放在页面内存或 DOM 中。
-3. 页面只能加载同一汇报包内的资源，不能调用外部 API、CDN，不能加载外链图片、字体、音视频或 iframe。需要使用的依赖和媒体文件必须随汇报一起打包。
-4. 用户点击的 HTTPS 链接可以通过 target="_blank" 在新标签页打开。HTTP 链接和真正的表单提交不可用；表单只用于页内交互时，需要用 JavaScript 阻止默认提交。
+四、运行环境与资源边界
+1. 支持 HTML、CSS、JavaScript、Canvas、SVG、WebGL、相对路径 fetch、包内音视频与 PDF、下载、由用户点击触发的 HTTPS 新标签页外链（target="_blank" rel="noopener noreferrer"），以及 Blob Worker。
+2. 页面运行在隔离沙箱中，不要依赖 Cookie、localStorage、IndexedDB、Service Worker、主站 API、顶层跳转或设备权限；交互状态保存在内存或 DOM 中。
+3. 只能加载汇报包内资源，禁止调用外部 API、CDN，禁止加载外链图片、字体、音视频或 iframe；所需图表库、样式与媒体文件须随汇报一并打包。
+4. 表单仅用于页内交互时须用 JavaScript 阻止默认提交。
 
-五、图表与媒体
-1. 图表实现方式自由选择，可以使用 HTML/CSS、SVG、Canvas、WebGL、ECharts（平台内置，见第 5 条）或其他前端库；ECharts 以外的库需要把依赖文件放进汇报包并用相对路径引用。
-2. 照片、截图等位图建议转换为 WebP，质量建议设置为 90–95，并按页面实际展示尺寸缩放；不要直接使用远超展示尺寸的 4K/8K 原图，也不要把大图转换为 base64 塞进 HTML 或 data.js。
-3. 视频优先使用浏览器兼容性最好的 MP4（H.264 视频编码 + AAC 音频编码）；如需额外提供 WebM，可作为补充格式而不是唯一格式。根据实际展示尺寸控制分辨率和码率，建议设置 poster，并使用 preload="metadata"，避免页面打开时预加载完整视频。
-4. 图片、视频、PDF 等媒体文件保持为独立文件并使用相对路径引用，按需延迟加载，避免首次打开页面时同时加载全部大资源。
-5. ECharts 平台已内置：生成报告前，先读取汇报平台的平台资源清单（platform-manifest.json）获取当前登记的文件名，再在 HTML 里以 <script defer src="/platform/文件名"> 引用；如果当前执行环境无法读取该清单，不得猜测文件名或 hash，必须先向使用者索取当前的 manifest 内容或文件名。不要把 ECharts 库文件放进汇报包，也不要从 CDN 或其他外部地址加载。
-6. 外部大脚本不要在 head 同步加载阻塞页面解析：脚本动态加载或加 defer，不要用 document.write 注入；数据文件（如 data.js）加 defer，图表初始化在页面加载完成（DOMContentLoaded）后执行，并检查图表库是否加载成功，失败时在图表区域显示明确错误提示；位于页面下方、滚动才能看到的重型组件（如 3D 结构查看器）在滚动临近时再动态加载。
+五、图表与媒体建议
+1. 图表可自由选用 HTML/CSS、SVG、Canvas、WebGL 或将轻量前端图表库随包打包后用相对路径引用；数据与脚本建议使用 defer，在 DOMContentLoaded 后初始化并处理加载失败提示。
+2. 照片和截图建议转为 WebP 并按实际显示尺寸缩放，保持独立文件相对路径引用、首屏外懒加载，不把大图转成 base64 塞进 HTML。
+3. 视频优先使用 MP4（H.264 + AAC），建议设置 poster 与 preload="metadata"。
 
-六、交付检查
-1. 确认 report.html 可以打开，页面内容完整，包内资源路径正确，交互可用，关键数据与原始材料一致。
-2. 单 HTML 文件可以直接上传；多文件汇报上传 zip，并确认 report.html 位于根目录。
-3. 上传限制：压缩包或单 HTML 不超过 50MB，解压后全部文件总大小不超过 100MB，文件总数不超过 50 个，目录深度不超过 5 层；每个账号的全部项目合计存储上限为 2GB，游客体验合计上限为 1GB。全站存储达到 20GB 时暂停上传，需要管理员清理空间。`;
+六、交付检查与上传限额
+1. 确认 report.html 可正常打开，包内相对路径全部有效，交互可用，核心数据与原始材料一致。
+2. 限额：单次上传 HTML 或 zip 不超过 50MB、解压总大小不超过 100MB、文件总数不超过 50 个、目录深度不超过 5 层；单账号总存储上限 2GB（游客 1GB）。`;
 
-const ICON_BACK = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-[15px] w-[15px]">
-    <path d="M15 18l-6-6 6-6" />
-  </svg>
-);
-
-/** 小节标题：序号圆片 + 标题 */
-function SectionTitle({ no, children }: { no: number; children: React.ReactNode }) {
-  return (
-    <h2 className="mb-5 flex items-center gap-2.5 type-section-title text-[var(--text-primary)]">
-      <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[var(--accent-soft)] type-badge text-[var(--accent-text)]">
-        {no}
-      </span>
-      {children}
-    </h2>
-  );
-}
+const ICON_BACK = <IconChevronLeft className="h-[15px] w-[15px]" />;
 
 /**
  * 提示行：统一灰色小图标 + 统一灰色文字，无底色无边框。
@@ -76,47 +65,15 @@ function NoteRow({
   children: React.ReactNode;
 }) {
   const icons = {
-    // 信息
-    info: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-[13px] w-[13px] shrink-0 translate-y-[3px]">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 8h.01M12 12v4" />
-      </svg>
-    ),
-    // 上传
-    upload: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-[13px] w-[13px] shrink-0 translate-y-[3px]">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <path d="m7 10 5-5 5 5M12 5v10" />
-      </svg>
-    ),
-    // 锁
-    lock: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-[13px] w-[13px] shrink-0 translate-y-[3px]">
-        <rect x="4" y="11" width="16" height="10" rx="2" />
-        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-      </svg>
-    ),
+    info: <IconInfo strokeWidth={2} className="h-[13px] w-[13px] shrink-0 translate-y-[3px]" />,
+    upload: <IconUpload strokeWidth={2} className="h-[13px] w-[13px] shrink-0 translate-y-[3px]" />,
+    lock: <IconLock strokeWidth={2} className="h-[13px] w-[13px] shrink-0 translate-y-[3px]" />,
   } as const;
   return (
     <div className="mt-3 flex items-start gap-2.5 type-caption text-[var(--text-secondary)]">
       {icons[icon]}
       <span>{children}</span>
     </div>
-  );
-}
-
-/**
- * Prompt 复制按钮：固定宽度（52px）居中，「复制 / 已复制」两态切换时
- * 按钮尺寸零变化（仅文字与配色切换）
- */
-function CopyButton() {
-  return (
-    <CopyPillButton
-      text={PROMPT}
-      label="复制"
-      className="inline-flex h-[28px] w-[52px] items-center justify-center rounded-full bg-[var(--accent)] type-control-sm text-[var(--text-on-fill)] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
-    />
   );
 }
 
@@ -140,37 +97,29 @@ function UsageNode({ t, d }: { t: string; d: string }) {
   );
 }
 
-/** FAQ：点击问题展开/收起答案（原生 details/summary，零 JS，兼容无脚本）。
- *  不用卡片包裹，整节靠条目间距分隔，符合"不加分割线、用留白"的全站规则。
- *  左侧序号与问题同色，右对齐占两位数字宽（最多 2 位数），与问题文字
- *  仅隔 6px；箭头紧跟问题文字（间距 8px），展开时向下旋转 90°；
- *  summary 禁用 marker（自定义箭头），Safari/iOS 下需要明确 list-style: none。
- */
+/** FAQ 折叠行：复用全站统一 .disclosure-item（顶边细线 + 展开/收起 + 24px 圆形＋/－） */
 function FaqTile({ no, q, a }: { no: number; q: string; a: React.ReactNode }) {
   return (
-    <details className="group block">
+    <details className="disclosure-item">
       <summary
-        className="flex cursor-pointer list-none items-center gap-2.5 py-4 type-control text-[var(--text-primary)] [&::-webkit-details-marker]:hidden"
-        style={{ listStyle: "none" }}
+        className="disclosure-summary type-control"
+        onMouseDown={(e) => {
+          if (e.detail > 1) e.preventDefault();
+        }}
       >
-        <span className="w-[18px] shrink-0 text-right tabular-nums">
-          {no}.
+        <span className="disclosure-title flex items-baseline gap-2.5">
+          <span className="w-[18px] shrink-0 text-right tabular-nums text-[var(--text-secondary)]">
+            {no}.
+          </span>
+          <span>{q}</span>
         </span>
-        <span>{q}</span>
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="ml-1 h-[13px] w-[13px] shrink-0 text-[var(--icon-muted)] transition-transform duration-200 ease-out group-open:rotate-90"
-        >
-          <path d="m9 6 6 6-6 6" />
-        </svg>
+        <span className="disclosure-status" aria-hidden="true">
+          <span className="disclosure-status-closed">展开</span>
+          <span className="disclosure-status-open">收起</span>
+        </span>
+        <span className="disclosure-plus" aria-hidden="true" />
       </summary>
-      {/* 答案缩进 = 序号槽 18px + 间距 10px（gap-2.5），与问题文字精确对齐 */}
+      {/* 答案缩进 = 序号槽 18px + 间距 10px（gap-2.5），与问题文字对齐 */}
       <div className="pb-5 pl-[28px] type-caption text-[var(--text-secondary)]">
         {a}
       </div>
@@ -195,21 +144,18 @@ function GuideContent() {
   return (
     <main className="min-h-svh bg-[var(--page-bg)] text-[var(--text-primary)] antialiased">
       <div className="account-shell">
-        {/* 页头 + 右侧返回（与新建项目页同一视觉轴） */}
-        <div className="mb-[42px] flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="type-page-title tracking-[-0.02em] text-[var(--text-primary)]">
-              汇报页制作指南
-            </h1>
-          </div>
-          <Link href={backHref} className="btn-light shrink-0">
-            {ICON_BACK}
-            返回
-          </Link>
-        </div>
+        <PageHeader
+          title="汇报页制作指南"
+          actions={
+            <Link href={backHref} className="btn-light shrink-0">
+              {ICON_BACK}
+              返回
+            </Link>
+          }
+        />
 
         {/* 1 制作流程 */}
-        <section className="mb-7 rounded-[var(--radius-xl)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.02),0_10px_30px_rgba(0,0,0,0.05)] md:px-14">
+        <section className="mb-7 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[var(--shadow-card)] md:px-14">
           <SectionTitle no={1}>制作流程</SectionTitle>
           <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-[1fr_28px_1fr_28px_1fr] md:gap-0">
             <FlowNode t="① 发模板给 AI" d="复制下方模板发给任意 AI：聊天 AI 可在结尾接上你的素材；办公 AI 直接发即可" />
@@ -221,24 +167,16 @@ function GuideContent() {
         </section>
 
         {/* 第 2 部分：Prompt */}
-        <section className="mb-7 rounded-[var(--radius-xl)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.02),0_10px_30px_rgba(0,0,0,0.05)] md:px-14">
+        <section className="mb-7 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[var(--shadow-card)] md:px-14">
           <SectionTitle no={2}>Prompt</SectionTitle>
           {/* 两个用法卡间距与到下方模板的间距一致（均 24px） */}
           <div className="-mt-3 mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
             <UsageNode t="在聊天 AI 里用" d="复制模板，在结尾接上你的工作素材一起发送" />
             <UsageNode t="在办公 AI 里用" d="直接把模板发给它，它已经掌握你的工作文档，无需再贴材料" />
           </div>
-          <div className="overflow-hidden rounded-[var(--radius-md)] bg-[var(--surface-sunken)]">
-            <div className="flex items-center justify-between px-5 py-3">
-              <span className="type-label text-[var(--text-secondary)]">汇报页生成模板</span>
-              <CopyButton />
-            </div>
-            <pre className="m-0 overflow-x-auto px-5 pb-[18px] font-mono type-code whitespace-pre-wrap break-words text-[var(--text-primary)]">
-              {PROMPT}
-            </pre>
-          </div>
+          <CodeBlock label="汇报页生成模板" code={PROMPT} wrap />
           <p className="mt-[22px] type-caption text-[var(--text-secondary)]">
-            模板只保留平台外壳、运行边界和交付要求；卡片内部的排版与视觉表达由 AI 根据内容自由设计。
+            模板只包含平台外壳、基础视觉协调建议、运行边界与交付限额，让成品与平台自然融合；卡片内部版式由 AI 按内容自由发挥。
           </p>
           <NoteRow icon="info">
             重要数据务必亲自核对：AI 只能基于它拿到的材料写内容，材料之外的数据会被编造。
@@ -246,7 +184,7 @@ function GuideContent() {
         </section>
 
         {/* 3 文件结构与上传 */}
-        <section className="mb-7 rounded-[var(--radius-xl)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.02),0_10px_30px_rgba(0,0,0,0.05)] md:px-14">
+        <section className="mb-7 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[var(--shadow-card)] md:px-14">
           <SectionTitle no={3}>文件结构与上传</SectionTitle>
           <p className="-mt-3 mb-6 type-caption text-[var(--text-secondary)]">
             AI 生成的是一个文件夹，主文件是 report.html，可能还带 data.js、图片等辅助文件。上传支持两种方式，按产物选择即可：
@@ -291,7 +229,7 @@ function GuideContent() {
         </section>
 
         {/* 4 上传之后 */}
-        <section className="mb-7 rounded-[var(--radius-xl)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.02),0_10px_30px_rgba(0,0,0,0.05)] md:px-14">
+        <section className="mb-7 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[var(--shadow-card)] md:px-14">
           <SectionTitle no={4}>上传之后</SectionTitle>
           {/* grid-auto-rows:1fr 四卡等高，自动适配内容最多的那张 */}
           <div className="grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2">
@@ -315,7 +253,7 @@ function GuideContent() {
         </section>
 
         {/* 5 常见问题 */}
-        <section className="rounded-[var(--radius-xl)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.02),0_10px_30px_rgba(0,0,0,0.05)] md:px-14">
+        <section className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[var(--shadow-card)] md:px-14">
           <SectionTitle no={5}>常见问题</SectionTitle>
           {/* overflow-anchor:none：把 FAQ 列表排除出浏览器滚动锚定候选。
               否则展开某条时，下方条目被选作锚点又被推下，浏览器为保持
@@ -324,7 +262,7 @@ function GuideContent() {
             <FaqTile
               no={1}
               q="图表怎么画？"
-              a="可以使用 HTML/CSS、SVG、Canvas、WebGL 或任意合适的图表库。ECharts 平台已内置，在 HTML 里以 defer 脚本引用 /platform/ 下的版本化地址即可（具体文件名以平台的 platform-manifest 清单为准，不要凭记忆猜），不需要打包库文件；使用其他第三方库时，需要把依赖文件放进汇报包并用相对路径引用，不能依赖外部 CDN。"
+              a="可以使用 HTML/CSS、SVG、Canvas、WebGL 或任意合适的第三方图表库；使用第三方图表库时，把对应的脚本文件放进汇报文件夹并用相对路径引用即可，不能依赖外部 CDN。"
             />
             <FaqTile
               no={2}

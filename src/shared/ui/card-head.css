@@ -1,13 +1,8 @@
-/* 卡片三段骨架：标题区 → 主内容 → 弹性空间 → 操作（auto 推底，四卡 Y 对齐） */
+/* 卡片标题行：40px 图标底座与标题垂直居中对齐 */
 .card-head {
   flex: 0 0 auto;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   min-height: 40px;
-}
-
-/* 无副标题时右侧只剩一行标题：与 40px 图标垂直居中，避免标题贴顶错位 */
-.card-head-title-only {
-  align-items: center;
 }

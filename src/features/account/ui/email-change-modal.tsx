@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "@/shared/ui/modal/modal";
+import { IconCheck, IconChevronLeft, IconMail } from "@/shared/ui/icons";
 import { StepIndicator } from "@/features/account/ui/step-indicator";
 import { showGuestOtpFromResponse } from "@/features/auth/guest/guest-otp-store";
 import { applyOtpRetry, useOtpCooldown } from "@/features/auth/use-otp-cooldown";
@@ -14,31 +15,12 @@ type Step = "verify-current" | "enter-new" | "success";
 const STEPS = ["验证邮箱", "新邮箱", "完成"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const ICON_MAIL = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    className="h-[18px] w-[18px]"
-  >
-    <rect x="3" y="5" width="18" height="14" rx="3" />
-    <path d="m3 7 9 6 9-6" />
-  </svg>
-);
+const ICON_MAIL = <IconMail className="h-[18px] w-[18px]" />;
 
 function BackLink({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="modal-back mb-4">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        className="h-4 w-4"
-      >
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
+      <IconChevronLeft className="h-4 w-4" />
       返回上一步
     </button>
   );
@@ -118,6 +100,8 @@ function EmailChangeDialog({
       // 游客模式：响应体直接携带验证码，立即显示（事件驱动，无轮询）
       showGuestOtpFromResponse(data);
       oldOtpRef.current?.focus({ preventScroll: true });
+    } catch {
+      setMsg({ ok: false, text: "网络异常，请重试" });
     } finally {
       setOldSending(false);
     }
@@ -143,6 +127,9 @@ function EmailChangeDialog({
       }
       setEmailChangeToken(data.emailChangeToken);
       setStep("enter-new");
+    } catch {
+      setOldOtp("");
+      setMsg({ ok: false, text: "网络异常，请重试" });
     } finally {
       oldOtpVerificationPendingRef.current = false;
       setLoading(false);
@@ -182,6 +169,8 @@ function EmailChangeDialog({
       // 游客模式：响应体直接携带验证码，立即显示（事件驱动，无轮询）
       showGuestOtpFromResponse(data);
       newOtpRef.current?.focus({ preventScroll: true });
+    } catch {
+      setMsg({ ok: false, text: "网络异常，请重试" });
     } finally {
       setNewSending(false);
     }
@@ -211,6 +200,9 @@ function EmailChangeDialog({
         onClose();
         window.location.reload();
       }, 1600);
+    } catch {
+      setNewOtp("");
+      setMsg({ ok: false, text: "网络异常，请重试" });
     } finally {
       newOtpVerificationPendingRef.current = false;
       setLoading(false);
@@ -228,7 +220,6 @@ function EmailChangeDialog({
       title="修改登录邮箱"
       busy={busy}
       dirty={dirty}
-      plainHeader
       bodyClassName="security-modal-body-step"
     >
       {step === "verify-current" && (
@@ -361,16 +352,8 @@ function EmailChangeDialog({
           key="success"
           className="animate-step security-step security-step-success"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--success-soft)]">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--success)"
-              strokeWidth="2.5"
-              className="h-7 w-7"
-            >
-              <path d="m5 13 4 4L19 7" />
-            </svg>
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
+            <IconCheck className="h-7 w-7" />
           </div>
           <p className="mt-3 type-subtitle text-[var(--text-primary)]">
             邮箱修改成功

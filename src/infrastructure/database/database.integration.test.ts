@@ -116,7 +116,7 @@ describe.skipIf(!enabled)("PostgreSQL security invariants", () => {
     expect(columns.get("api_tokens.token_enc")).toBe("NO");
     expect(columns.get("reports.size_bytes")).toBe("NO");
     expect(columns.has("reports.storage_key")).toBe(true);
-    expect(columns.get("account.issuer")).toBe("NO");
+    expect(columns.has("account.issuer")).toBe(false);
     expect(columns.has("user.role")).toBe(true);
     expect(columns.has("user.banned")).toBe(true);
     expect(columns.has("user.banReason")).toBe(true);
@@ -317,6 +317,43 @@ describe.skipIf(!enabled)("PostgreSQL security invariants", () => {
     }
   });
 
+  it("升级旧认证表时移除 issuer 及其索引并保留账号", async () => {
+    const { ensureBetterAuthSchemaCompatible } = await import("@/infrastructure/auth/better-auth-migration");
+    const accountId = crypto.randomUUID();
+    await withSchemaInitializationLock(async () => {
+      try {
+        await database.query(`ALTER TABLE account ADD COLUMN issuer TEXT NOT NULL DEFAULT 'local:credential'`);
+        await database.query(`CREATE UNIQUE INDEX "account_issuer_accountId_uidx" ON account (issuer, "accountId")`);
+        await database.query(
+          `INSERT INTO account (id, "accountId", "providerId", "userId", password, "updatedAt")
+           VALUES ($1, $2, 'credential', $2, 'legacy-hash', NOW())`,
+          [accountId, userId],
+        );
+
+        await ensureBetterAuthSchemaCompatible();
+        await ensureBetterAuthSchemaCompatible();
+
+        const { rows } = await database.query(
+          `SELECT * FROM account WHERE id = $1`,
+          [accountId],
+        );
+        expect(rows[0]).toMatchObject({
+          accountId: userId,
+          providerId: "credential",
+          password: "legacy-hash",
+        });
+        expect(rows[0]).not.toHaveProperty("issuer");
+        const index = await database.query(
+          `SELECT to_regclass('"account_issuer_accountId_uidx"') AS name`,
+        );
+        expect(index.rows[0].name).toBeNull();
+      } finally {
+        await database.query(`ALTER TABLE account DROP COLUMN IF EXISTS issuer`);
+        await database.query(`DELETE FROM account WHERE id = $1`, [accountId]);
+      }
+    });
+  });
+
   it("修改密码与撤销其他设备会话作为同一事务完成", async () => {
     const accountId = crypto.randomUUID();
     const currentSessionId = crypto.randomUUID();
@@ -324,8 +361,8 @@ describe.skipIf(!enabled)("PostgreSQL security invariants", () => {
     const otherSessionId = crypto.randomUUID();
     await database.query(
       `INSERT INTO account
-         (id, issuer, "accountId", "providerId", "userId", password, "updatedAt")
-       VALUES ($1, 'local:credential', $2, 'credential', $2, 'old-hash', NOW())`,
+         (id, "accountId", "providerId", "userId", password, "updatedAt")
+       VALUES ($1, $2, 'credential', $2, 'old-hash', NOW())`,
       [accountId, userId],
     );
     await database.query(

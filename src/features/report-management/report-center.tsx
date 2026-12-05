@@ -6,6 +6,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CopyIconButton } from "@/shared/ui/copy-feedback-button";
+import {
+  IconClose,
+  IconEdit,
+  IconPlus,
+  IconSearch,
+  IconShare,
+  IconTrash,
+} from "@/shared/ui/icons";
 import { Modal } from "@/shared/ui/modal/modal";
 import { ShareModal } from "@/features/sharing/share-modal";
 import { ReportCardLink } from "@/features/reports/board/report-card-link";
@@ -42,19 +50,10 @@ export function Toolbar({ onSearch }: { onSearch: (q: string) => void }) {
 
   return (
     <div className="flex justify-center">
-      {/* 工具区 = 搜索框(536px) + 56px 间距 + 新建按钮(52px)，整体 644px 居中 */}
-      <div className="flex w-[644px] max-w-full items-center gap-14">
+      {/* 工具区 = 搜索框 + 16px 间距 + 新建按钮(52px)，整体居中凝聚 */}
+      <div className="flex w-[604px] max-w-full items-center gap-4">
         <div className="relative min-w-0 flex-1">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="pointer-events-none absolute left-3.5 top-1/2 h-[19px] w-[19px] -translate-y-1/2 text-[var(--icon-muted)]"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
+          <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[var(--icon-muted)]" />
           <input
             type="text"
             placeholder="搜索标题、标签、简介、日期…"
@@ -73,15 +72,7 @@ export function Toolbar({ onSearch }: { onSearch: (q: string) => void }) {
               onClick={clear}
               className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--icon-muted)] transition-colors hover:bg-[var(--control-hover)] hover:text-[var(--text-primary)]"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="h-[15px] w-[15px]"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <IconClose className="h-[15px] w-[15px]" />
             </button>
           )}
         </div>
@@ -103,16 +94,7 @@ function NewProjectButton() {
         aria-label="新建项目"
         className="flex h-[52px] w-[52px] cursor-pointer items-center justify-center rounded-full bg-[var(--text-primary)] text-[var(--text-on-fill)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[transform,box-shadow] duration-200 ease-out hover:scale-[1.03] hover:shadow-[0_6px_16px_rgba(0,0,0,0.16)] active:scale-[0.96]"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          className="h-6 w-6 transition-transform duration-200 ease-out group-hover/new:rotate-90"
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+        <IconPlus className="h-6 w-6 transition-transform duration-200 ease-out group-hover/new:rotate-90" />
       </Link>
       <span className="pointer-events-none absolute left-1/2 top-full mt-2.5 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 type-badge text-[var(--text-primary)] shadow-[0_4px_12px_rgba(0,0,0,0.08)] opacity-0 transition-opacity duration-150 group-hover/new:opacity-100 group-hover/new:delay-[60ms]">
         新建项目
@@ -130,20 +112,9 @@ function ShareIcon({ r }: { r: Report }) {
         draggable={false}
         onClick={() => setOpen(true)}
         aria-label={`分享 ${r.title}`}
-        className="absolute right-14 bottom-4 z-10 flex h-8 w-8 translate-y-1 items-center justify-center rounded-full text-[var(--icon-muted)] opacity-0 transition-all hover:bg-[var(--control-hover)] hover:text-[var(--text-primary)] focus-visible:translate-y-0 focus-visible:opacity-100 group-hover/report-card:translate-y-0 group-hover/report-card:opacity-100 max-sm:translate-y-0 max-sm:opacity-100"
+        className="absolute right-14 bottom-4 z-[var(--z-card-action)] flex h-8 w-8 translate-y-1 items-center justify-center rounded-full text-[var(--icon-muted)] opacity-0 transition-all hover:bg-[var(--control-hover)] hover:text-[var(--text-primary)] focus-visible:translate-y-0 focus-visible:opacity-100 group-hover/report-card:translate-y-0 group-hover/report-card:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 max-sm:translate-y-0 max-sm:opacity-100"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          className="h-[15px] w-[15px]"
-        >
-          <circle cx="18" cy="5" r="3" />
-          <circle cx="6" cy="12" r="3" />
-          <circle cx="18" cy="19" r="3" />
-          <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
-        </svg>
+        <IconShare className="h-[15px] w-[15px]" />
       </button>
       <ShareModal open={open} onClose={() => setOpen(false)} slug={r.slug} title={r.title} />
     </>
@@ -182,6 +153,8 @@ function DeleteIcon({ r }: { r: Report }) {
       }
       setOpen(false);
       router.refresh();
+    } catch {
+      setError("网络异常，请重试");
     } finally {
       setDeleting(false);
     }
@@ -194,25 +167,15 @@ function DeleteIcon({ r }: { r: Report }) {
         draggable={false}
         onClick={showModal}
         aria-label={`删除 ${r.title}`}
-        className="absolute right-24 bottom-4 z-10 flex h-8 w-8 translate-y-1 items-center justify-center rounded-full text-[var(--icon-muted)] opacity-0 transition-all hover:bg-[var(--danger-soft)] hover:text-[var(--danger-text)] focus-visible:translate-y-0 focus-visible:opacity-100 group-hover/report-card:translate-y-0 group-hover/report-card:opacity-100 max-sm:translate-y-0 max-sm:opacity-100"
+        className="absolute right-24 bottom-4 z-[var(--z-card-action)] flex h-8 w-8 translate-y-1 items-center justify-center rounded-full text-[var(--icon-muted)] opacity-0 transition-all hover:bg-[var(--danger-soft)] hover:text-[var(--danger-text)] focus-visible:translate-y-0 focus-visible:opacity-100 group-hover/report-card:translate-y-0 group-hover/report-card:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 max-sm:translate-y-0 max-sm:opacity-100"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          className="h-[15px] w-[15px]"
-        >
-          <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z" />
-          <path d="M10 11v6M14 11v6" />
-        </svg>
+        <IconTrash className="h-[15px] w-[15px]" />
       </button>
       <Modal
         open={open}
         onClose={() => setOpen(false)}
         title="删除项目"
         busy={deleting}
-        plainHeader
       >
         <p className="type-body text-[var(--text-primary)]">
           即将删除 <span className="font-semibold">{r.title}</span>{" "}
@@ -220,14 +183,13 @@ function DeleteIcon({ r }: { r: Report }) {
         </p>
         <p className="mt-4 type-caption text-[var(--text-secondary)]">
           请输入验证码{" "}
-          <span className="font-semibold text-[var(--text-primary)]">
+          <span className="inline-flex items-center font-semibold tabular-nums text-[var(--text-primary)]">
             {code}
             <CopyIconButton
               text={code}
               label="复制验证码"
               copiedLabel="验证码已复制"
               onCopyError={() => setError("复制失败，请稍后重试")}
-              className="relative top-[2px]"
             />
           </span>{" "}
           以确认删除：
@@ -238,10 +200,10 @@ function DeleteIcon({ r }: { r: Report }) {
             setTyped(value);
             setError("");
           }}
-          placeholder={code}
+          placeholder="输入上方 6 位验证码"
           autoComplete="off"
           aria-label="删除项目验证码"
-          className="mt-2 h-[40px] w-full rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] px-3 type-input tracking-[0.2em] text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--accent)]"
+          className="mt-2 h-[40px] w-full rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] px-3 type-input tabular-nums tracking-[0.2em] text-[var(--text-primary)] outline-none transition-colors placeholder:tracking-normal focus:border-[var(--accent)]"
         />
         {/* 错误行固定占位，避免出现时布局跳动 */}
         <p className="mt-2 h-[var(--line-height-caption)] type-caption text-[var(--danger-text)]">{error}</p>
@@ -303,18 +265,9 @@ function ReportCard({
         href={`/edit/${r.slug}`}
         draggable={false}
         aria-label={`编辑 ${r.title}`}
-        className="absolute bottom-4 right-4 z-10 flex h-8 w-8 translate-y-1 items-center justify-center rounded-full text-[var(--icon-muted)] opacity-0 transition-all hover:bg-[var(--control-hover)] hover:text-[var(--text-primary)] focus-visible:translate-y-0 focus-visible:opacity-100 group-hover/report-card:translate-y-0 group-hover/report-card:opacity-100 max-sm:translate-y-0 max-sm:opacity-100"
+        className="absolute bottom-4 right-4 z-[var(--z-card-action)] flex h-8 w-8 translate-y-1 items-center justify-center rounded-full text-[var(--icon-muted)] opacity-0 transition-all hover:bg-[var(--control-hover)] hover:text-[var(--text-primary)] focus-visible:translate-y-0 focus-visible:opacity-100 group-hover/report-card:translate-y-0 group-hover/report-card:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 max-sm:translate-y-0 max-sm:opacity-100"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          className="h-[15px] w-[15px]"
-        >
-          <path d="M4 20h4L19 9a2.12 2.12 0 0 0-3-3L5 17l-1 3Z" />
-          <path d="m14.5 7.5 3 3" />
-        </svg>
+        <IconEdit className="h-[15px] w-[15px]" />
       </Link>
     </div>
   );

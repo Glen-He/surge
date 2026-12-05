@@ -163,6 +163,8 @@ function ShareDialog({
       } else {
         await refresh();
       }
+    } catch {
+      setError("网络异常，请重试");
     } finally {
       setCreating(false);
     }
@@ -184,11 +186,18 @@ function ShareDialog({
   async function revoke(id: string) {
     if (revokingId || rotatingId) return;
     setRevokingId(id);
+    setError("");
     try {
       const res = await fetch(`/api/shares/${id}`, { method: "DELETE" });
       // 同样乐观更新：本地直接移除，不闪“加载中”
       if (res.ok) setShares((prev) => prev.filter((s) => s.id !== id));
-      else await refresh();
+      else {
+        const data = await res.json().catch(() => null);
+        setError(data?.error ?? "撤销失败，请重试");
+        await refresh();
+      }
+    } catch {
+      setError("网络异常，请重试");
     } finally {
       setRevokingId(null);
     }
@@ -217,6 +226,8 @@ function ShareDialog({
       setBoardName("");
       setBoardPasswordProtected(false);
       setBoards((current) => [{ ...data.board, included: true }, ...current]);
+    } catch {
+      setBoardError("网络异常，请重试");
     } finally {
       setCreatingBoard(false);
     }
@@ -245,13 +256,20 @@ function ShareDialog({
         ));
         setBoardError(data?.error ?? "更新失败，请重试");
       }
+    } catch {
+      setBoards((current) => current.map((item) =>
+        item.id === board.id
+          ? { ...item, included: board.included }
+          : item,
+      ));
+      setBoardError("网络异常，请重试");
     } finally {
       setChangingBoardId(null);
     }
   }
 
   return (
-    <Modal open onClose={onClose} title={`分享 · ${title}`} plainHeader>
+    <Modal open onClose={onClose} title={`分享 · ${title}`}>
       <div
         role="tablist"
         aria-label="分享方式"
@@ -355,7 +373,7 @@ function ShareDialog({
             <p className="mb-2 type-label text-[var(--text-primary)]">
               已有面板 {boards.length > 0 && `（${boards.length}）`}
             </p>
-            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="min-h-0 flex-1 overflow-y-auto">
               {boardsLoading ? (
                 <ShareListPlaceholder>加载中…</ShareListPlaceholder>
               ) : boards.length === 0 ? (
@@ -390,13 +408,13 @@ function ShareDialog({
                             label="复制链接"
                             disabled={board.disabled}
                             onCopyError={() => setBoardError("复制失败，请重试")}
-                            className="inline-flex h-[28px] min-w-[78px] items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-40"
+                            className="inline-flex h-[28px] min-w-[78px] items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-[var(--disabled-opacity)]"
                           />
                           <button
                             type="button"
                             onClick={() => toggleBoard(board)}
                             disabled={board.disabled || changingBoardId === board.id}
-                            className={`inline-flex h-[28px] min-w-[78px] items-center justify-center rounded-full border type-control-sm transition-colors disabled:opacity-40 ${
+                            className={`inline-flex h-[28px] min-w-[78px] items-center justify-center rounded-full border type-control-sm transition-colors disabled:opacity-[var(--disabled-opacity)] ${
                               board.included
                                 ? "border-[var(--danger-border)] text-[var(--danger-text)] hover:bg-[var(--danger-soft)]"
                                 : "border-[var(--accent-border)] text-[var(--accent-text)] hover:bg-[var(--accent-soft)]"
@@ -482,7 +500,7 @@ function ShareDialog({
           </p>
           <div
             ref={listRef}
-            className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="min-h-0 flex-1 overflow-y-auto"
           >
             {loading ? (
               <ShareListPlaceholder>加载中…</ShareListPlaceholder>
@@ -507,7 +525,7 @@ function ShareDialog({
                         type="button"
                         onClick={() => rotate(s.id)}
                         disabled={!active || !!rotatingId || !!revokingId}
-                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-40"
+                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-[var(--disabled-opacity)]"
                       >
                         {rotatingId === s.id ? "更换中…" : "更换链接"}
                       </button>
@@ -521,13 +539,13 @@ function ShareDialog({
                         label="复制链接"
                         disabled={!active}
                         onCopyError={() => setError("复制失败，请重试")}
-                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-40"
+                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-[var(--disabled-opacity)]"
                       />
                       <button
                         type="button"
                         onClick={() => revoke(s.id)}
                         disabled={!!revokingId || !!rotatingId}
-                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--danger-border)] type-control-sm text-[var(--danger-text)] transition-colors hover:bg-[var(--danger-soft)] disabled:opacity-40"
+                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--danger-border)] type-control-sm text-[var(--danger-text)] transition-colors hover:bg-[var(--danger-soft)] disabled:opacity-[var(--disabled-opacity)]"
                       >
                         {revokingId === s.id ? "撤销中…" : "撤销"}
                       </button>

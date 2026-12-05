@@ -1,10 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CardHead } from "@/shared/ui/card-head";
 import { DatePicker } from "@/shared/ui/date-picker/date-picker";
+import {
+  IconAlignLeft,
+  IconCheck,
+  IconChevronLeft,
+  IconDocument,
+  IconLightbulb,
+  IconTag,
+  IconUpload,
+} from "@/shared/ui/icons";
+import { PageHeader } from "@/shared/ui/page-header";
 import { uploadErrorCopy } from "./upload-errors";
 import { LIMITS, charWeight } from "@/features/reports/upload/char-limit";
 import { DEFAULT_TAG_COLOR, TAG_PALETTE, tagSwatchColor, type TagColor } from "@/features/reports/tag-colors";
@@ -22,39 +32,18 @@ export type ProjectFormValues = {
   description: string;
 };
 
-const ICON_INFO = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[19px] w-[19px]">
-    <path d="M7 3h8l4 4v14H7z" />
-    <path d="M15 3v4h4" />
-    <path d="M10 12h6M10 16h6" />
-  </svg>
-);
+const ICON_INFO = <IconDocument className="h-[19px] w-[19px]" />;
+const ICON_TAG = <IconTag className="h-[19px] w-[19px]" />;
+const ICON_DESC = <IconAlignLeft className="h-[19px] w-[19px]" />;
+const ICON_FILE = <IconUpload className="h-[19px] w-[19px]" />;
 
-const ICON_TAG = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[19px] w-[19px]">
-    <path d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8L3 11Z" />
-    <circle cx="8" cy="8" r="1.5" />
-  </svg>
-);
-
-const ICON_DESC = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[19px] w-[19px]">
-    <path d="M4 6h16M4 12h16M4 18h10" />
-  </svg>
-);
-
-const ICON_FILE = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[19px] w-[19px]">
-    <path d="M12 16V4m0 0 4 4m-4-4-4 4" />
-    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-  </svg>
-);
-
-const ICON_CHEVRON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-[14px] w-[14px]">
-    <path d="m9 6 6 6-6 6" />
-  </svg>
-);
+function localDateIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 type Errors = {
   title?: string;
@@ -123,9 +112,7 @@ export function ProjectForm({
 }) {
   const [displayMode, setDisplayMode] = useState<DisplayMode>(initial?.displayMode ?? "frame");
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [date, setDate] = useState(
-    () => initial?.date ?? new Date().toISOString().slice(0, 10),
-  );
+  const [date, setDate] = useState(() => initial?.date ?? localDateIso());
   const [tag, setTag] = useState(initial?.tag ?? "");
   const [tagColor, setTagColor] = useState(initial?.tagColor ?? DEFAULT_TAG_COLOR);
   const [colorOpen, setColorOpen] = useState(false);
@@ -135,9 +122,24 @@ export function ProjectForm({
   const [drag, setDrag] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [submitError, setSubmitError] = useState("");
   // 指南入口带来源路径：从指南返回时回到当前页（新建/编辑），而不是固定回首页
   const pathname = usePathname();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const colorTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!colorOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setColorOpen(false);
+        colorTriggerRef.current?.focus({ preventScroll: true });
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [colorOpen]);
 
   // 上传文件类型：zip 压缩包（含 report.html 及辅助文件）或单个 HTML 文件
   function fileKind(f: File): "zip" | "html" | null {
@@ -177,6 +179,7 @@ export function ProjectForm({
     next.description ??= fieldLimitError("description", description);
     if (requireFile && !file) next.file = "请上传报告文件（ZIP 或 HTML）";
     setErrors(next);
+    setSubmitError("");
     if (next.title || next.date || next.tag || next.keywords || next.description || next.file)
       return;
 
@@ -194,7 +197,9 @@ export function ProjectForm({
         },
         file,
       );
-      if (err) setErrors({ file: err });
+      if (err) setSubmitError(err);
+    } catch {
+      setSubmitError("网络异常，请重试");
     } finally {
       setLoading(false);
     }
@@ -203,42 +208,21 @@ export function ProjectForm({
   return (
     <main className="min-h-svh bg-[var(--page-bg)] text-[var(--text-primary)] antialiased">
       <div className="account-shell">
-        {/* 页头 + 右侧返回（与账号页 / Home 同一视觉轴） */}
-        <div className="mb-[42px] flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="type-page-title tracking-[-0.02em] text-[var(--text-primary)]">
-              {heading}
-            </h1>
-          </div>
-          <div className="flex shrink-0 items-center gap-2.5">
-            <Link href={`/guide?from=${encodeURIComponent(pathname)}`} className="btn-light">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="h-[15px] w-[15px]"
-              >
-                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z" />
-                <path d="M9 18h6" />
-                <path d="M10 22h4" />
-              </svg>
-              制作指南
-            </Link>
-            <Link href="/home" className="btn-light">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="h-[15px] w-[15px]"
-              >
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-              返回
-            </Link>
-          </div>
-        </div>
+        <PageHeader
+          title={heading}
+          actions={
+            <>
+              <Link href={`/guide?from=${encodeURIComponent(pathname)}`} className="btn-light">
+                <IconLightbulb className="h-[15px] w-[15px]" />
+                制作指南
+              </Link>
+              <Link href="/home" className="btn-light">
+                <IconChevronLeft className="h-[15px] w-[15px]" />
+                返回
+              </Link>
+            </>
+          }
+        />
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="project-grid">
@@ -256,12 +240,14 @@ export function ProjectForm({
                   value={title}
                   onChange={(e) => {
                     setTitle(e.target.value);
+                    setSubmitError("");
                     setErrors((p) => ({
                       ...p,
                       title: fieldLimitError("title", e.target.value),
                     }));
                   }}
-                  className="project-input"
+                  aria-invalid={Boolean(errors.title)}
+                  className={`project-input ${errors.title ? "project-input-error" : ""}`}
                 />
                 {/* 错误槽常驻：报错出现/消失时下方字段零位移 */}
                 <p className="project-error">{errors.title ?? ""}</p>
@@ -315,14 +301,17 @@ export function ProjectForm({
                     value={tag}
                     onChange={(e) => {
                       setTag(e.target.value);
+                      setSubmitError("");
                       setErrors((p) => ({
                         ...p,
                         tag: fieldLimitError("tag", e.target.value),
                       }));
                     }}
-                    className="project-input"
+                    aria-invalid={Boolean(errors.tag)}
+                    className={`project-input ${errors.tag ? "project-input-error" : ""}`}
                   />
                   <button
+                    ref={colorTriggerRef}
                     type="button"
                     aria-label="选择标签颜色"
                     aria-expanded={colorOpen}
@@ -334,10 +323,14 @@ export function ProjectForm({
                     <>
                       {/* 透明遮罩：点击任意处收起色板 */}
                       <div
-                        className="fixed inset-0 z-20"
+                        className="fixed inset-0 z-[var(--z-card-action)]"
                         onClick={() => setColorOpen(false)}
                       />
-                      <div className="absolute right-0 top-full z-30 mt-2 flex gap-1.5 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.14)]">
+                      <div
+                        role="dialog"
+                        aria-label="标签色板"
+                        className="absolute right-0 top-full z-[var(--z-dropdown)] mt-2 flex gap-1.5 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-2.5 shadow-[var(--shadow-popover)]"
+                      >
                         {TAG_PALETTE.map((c) => (
                           <button
                             key={c.bg}
@@ -347,22 +340,13 @@ export function ProjectForm({
                             onClick={() => {
                               setTagColor(c.bg);
                               setColorOpen(false);
+                              colorTriggerRef.current?.focus({ preventScroll: true });
                             }}
                             style={{ backgroundColor: c.swatch }}
                             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] transition-transform duration-150 hover:scale-110"
                           >
                             {tagColor === c.bg && (
-                              <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="var(--text-on-fill)"
-                                strokeWidth="3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="h-3.5 w-3.5"
-                              >
-                                <path d="m5 13 4 4L19 7" />
-                              </svg>
+                              <IconCheck className="h-3.5 w-3.5 text-[var(--text-on-fill)]" />
                             )}
                           </button>
                         ))}
@@ -384,12 +368,14 @@ export function ProjectForm({
                   value={keywords}
                   onChange={(e) => {
                     setKeywords(e.target.value);
+                    setSubmitError("");
                     setErrors((p) => ({
                       ...p,
                       keywords: fieldLimitError("keywords", e.target.value),
                     }));
                   }}
-                  className="project-input"
+                  aria-invalid={Boolean(errors.keywords)}
+                  className={`project-input ${errors.keywords ? "project-input-error" : ""}`}
                 />
                 {/* 错误槽常驻：与左侧日期位对应，报错零位移 */}
                 <p className="project-error">{errors.keywords ?? ""}</p>
@@ -409,12 +395,14 @@ export function ProjectForm({
                   value={description}
                   onChange={(e) => {
                     setDescription(e.target.value);
+                    setSubmitError("");
                     setErrors((p) => ({
                       ...p,
                       description: fieldLimitError("description", e.target.value),
                     }));
                   }}
-                  className="project-input"
+                  aria-invalid={Boolean(errors.description)}
+                  className={`project-input ${errors.description ? "project-input-error" : ""}`}
                 />
                 {/* 错误槽常驻：与日期、关键词和上传文件的错误槽保持同一位置 */}
                 <p className="project-error">{errors.description ?? ""}</p>
@@ -485,7 +473,6 @@ export function ProjectForm({
                         className="btn-action"
                       >
                         更换文件
-                        {ICON_CHEVRON}
                       </button>
                     </div>
                   </div>
@@ -527,7 +514,6 @@ export function ProjectForm({
                       className="btn-action"
                     >
                       更换文件
-                      {ICON_CHEVRON}
                     </button>
                   </div>
                 </div>
@@ -540,8 +526,11 @@ export function ProjectForm({
             </section>
           </div>
 
-          {/* 页面级 Action Row */}
+          {/* 页面级 Action Row：服务端提交错误落在此处，支持多行展示且不推动上方四卡 */}
           <div className="page-actions">
+            <p className="page-actions-error" role="alert">
+              {submitError}
+            </p>
             <Link href="/home" className="btn-cancel-page">
               取消
             </Link>

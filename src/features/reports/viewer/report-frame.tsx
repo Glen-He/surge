@@ -194,7 +194,6 @@ function FramedReport({
         open={pdfPreview !== null}
         onClose={closePdfPreview}
         title={pdfPreview?.title ?? "PDF 预览"}
-        plainHeader
         wide
       >
         {pdfPreview && (

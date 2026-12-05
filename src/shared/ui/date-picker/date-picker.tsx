@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import {
+  IconCalendar,
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+} from "@/shared/ui/icons";
 
 const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -42,25 +48,16 @@ export function DatePicker({
   value,
   onChange,
   error,
-  min,
   placeholder = "选择日期",
-  variant = "project",
-  placement = "bottom",
   className = "",
   ariaLabel,
-  clearLabel,
 }: {
   value: string;
   onChange: (v: string) => void;
   error?: boolean;
-  min?: string;
   placeholder?: string;
-  variant?: "project" | "modal";
-  /** 首选弹出方向；该侧视口空间放不下时自动换到另一侧 */
-  placement?: "top" | "bottom";
   className?: string;
   ariaLabel?: string;
-  clearLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [picker, setPicker] = useState<"days" | "years">("days");
@@ -69,7 +66,6 @@ export function DatePicker({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popRef = useRef<HTMLDivElement | null>(null);
   const initial = parseYMD(value) ?? new Date();
-  const minDate = min ? parseYMD(min) : null;
   const [view, setView] = useState({
     y: initial.getFullYear(),
     m: initial.getMonth(),
@@ -101,16 +97,8 @@ export function DatePicker({
     const popWidth = pop.offsetWidth;
     const spaceTop = rect.top - EDGE;
     const spaceBottom = window.innerHeight - rect.bottom - EDGE;
-    let side = placement;
-    if (side === "top" && popHeight + GAP > spaceTop && spaceBottom > spaceTop) {
-      side = "bottom";
-    } else if (
-      side === "bottom" &&
-      popHeight + GAP > spaceBottom &&
-      spaceTop > spaceBottom
-    ) {
-      side = "top";
-    }
+    const side =
+      popHeight + GAP > spaceBottom && spaceTop > spaceBottom ? "top" : "bottom";
     const maxHeight = Math.max(
       0,
       (side === "top" ? spaceTop : spaceBottom) - GAP,
@@ -134,7 +122,7 @@ export function DatePicker({
         prev.maxHeight === next.maxHeight;
       return unchanged ? prev : next;
     });
-  }, [placement]);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -232,52 +220,16 @@ export function DatePicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={ariaLabel}
-        className={`project-input date-trigger ${
-          variant === "modal" ? "date-trigger-modal" : ""
-        } ${error ? "project-input-error" : ""}`}
+        className={`project-input date-trigger ${error ? "project-input-error" : ""}`}
       >
         {/* 值格式 yyyy-mm-dd，与主页卡片日期显示一致 */}
         <span
-          className={`min-w-0 flex-1 truncate ${value ? "" : "text-[var(--text-secondary)]"} ${
-            clearLabel && value ? "mr-5" : ""
-          }`}
+          className={`min-w-0 flex-1 truncate tabular-nums ${value ? "" : "text-[var(--text-secondary)]"}`}
         >
           {value || placeholder}
         </span>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          className="h-[17px] w-[17px]"
-        >
-          <rect x="3" y="5" width="18" height="16" rx="3" />
-          <path d="M3 10h18M8 3v4M16 3v4" />
-        </svg>
+        <IconCalendar className="h-[17px] w-[17px]" />
       </button>
-
-      {clearLabel && value && (
-        <button
-          type="button"
-          aria-label={clearLabel}
-          onClick={() => {
-            onChange("");
-            closeWithFocusRestore();
-          }}
-          className="absolute right-9 top-1/2 z-10 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-[var(--icon-muted)] transition-colors hover:bg-[var(--control-hover)] hover:text-[var(--text-primary)]"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-            className="h-3 w-3"
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-      )}
 
       {open &&
         createPortal(
@@ -297,9 +249,7 @@ export function DatePicker({
                 aria-label={picker === "days" ? "上个月" : "上一组年份"}
                 className="date-nav"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
-                  <path d="M15 18l-6-6 6-6" />
-                </svg>
+                <IconChevronLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
@@ -310,16 +260,12 @@ export function DatePicker({
                 {picker === "days" ? (
                   <>
                     {view.y} 年 {view.m + 1} 月
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
+                    <IconChevronDown className="h-3.5 w-3.5" />
                   </>
                 ) : (
                   <>
                     {yearPage} - {yearPage + 11}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 date-pop-title-flip">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
+                    <IconChevronDown className="h-3.5 w-3.5 date-pop-title-flip" />
                   </>
                 )}
               </button>
@@ -331,9 +277,7 @@ export function DatePicker({
                 aria-label={picker === "days" ? "下个月" : "下一组年份"}
                 className="date-nav"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
+                <IconChevronRight className="h-4 w-4" />
               </button>
             </div>
 
@@ -349,17 +293,15 @@ export function DatePicker({
                   {cells.map((d, i) => {
                     if (d === null) return <span key={i} />;
                     const ymd = toYMD(new Date(view.y, view.m, d));
-                    const disabled = !!minDate && new Date(`${ymd}T00:00:00`) < minDate;
                     return (
                       <button
                         key={i}
                         type="button"
-                        disabled={disabled}
                         onClick={() => {
                           onChange(ymd);
                           closeWithFocusRestore();
                         }}
-                        className={`date-day ${disabled ? "date-day-disabled" : ""} ${
+                        className={`date-day ${
                           ymd === value ? "date-day-sel" : ""
                         } ${ymd === today ? "date-day-today" : ""}`}
                       >
@@ -375,14 +317,13 @@ export function DatePicker({
                   <button
                     key={y}
                     type="button"
-                    disabled={!!minDate && y < minDate.getFullYear()}
                     onClick={() => {
                       setView((v) => ({ ...v, y }));
                       setPicker("days");
                     }}
                     className={`date-year ${
-                      minDate && y < minDate.getFullYear() ? "date-year-disabled" : ""
-                    } ${y === selectedYear ? "date-year-sel" : ""}`}
+                      y === selectedYear ? "date-year-sel" : ""
+                    }`}
                   >
                     {y}
                   </button>

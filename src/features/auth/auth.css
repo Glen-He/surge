@@ -176,6 +176,11 @@
   --auth-field-border: var(--accent-border);
 }
 
+.auth-input-wrap:has(.auth-input:disabled) {
+  --auth-field-background: var(--surface-sunken);
+  --auth-field-border: var(--border);
+}
+
 .auth-input {
   position: relative;
   z-index: 1;
@@ -221,8 +226,12 @@
 }
 
 .auth-input:disabled {
-  opacity: 0.55;
+  color: var(--text-disabled);
   cursor: not-allowed;
+}
+
+.auth-input:disabled + .auth-floating-label {
+  color: var(--text-disabled);
 }
 
 .auth-input-pw {
@@ -331,8 +340,13 @@
   transition: color 0.15s ease;
 }
 
-.auth-eye:hover {
+.auth-eye:hover:not(:disabled) {
   color: var(--text-primary);
+}
+
+.auth-eye:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
 }
 
 /* 表单第一个字段与上方元素的标准间距 */
@@ -415,7 +429,8 @@
 }
 
 .auth-submit:disabled {
-  opacity: 0.5;
+  background: var(--control-bg);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 
@@ -467,5 +482,12 @@
 
   .auth-form-inner {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-tab-indicator,
+  .auth-floating-label {
+    transition: none;
   }
 }

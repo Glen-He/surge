@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { Modal } from "@/shared/ui/modal/modal";
 import { SelectMenu } from "@/shared/ui/select-menu";
 import { ToggleSwitch } from "@/shared/ui/toggle-switch";
@@ -72,7 +73,10 @@ export function ShareSettingsModal({
         return;
       }
       if (typeof data?.token === "string") onTokenRotated(data.token);
+      toast.success("链接已更换");
       onSaved();
+    } catch {
+      setError("网络异常，请重试");
     } finally {
       setRotating(false);
     }
@@ -100,6 +104,8 @@ export function ShareSettingsModal({
       }
       onSaved();
       onClose();
+    } catch {
+      setError("网络异常，请重试");
     } finally {
       setSaving(false);
     }
@@ -112,7 +118,6 @@ export function ShareSettingsModal({
       open={open}
       onClose={onClose}
       title="分享设置"
-      plainHeader
       busy={busy}
       dirty={dirty}
     >
@@ -150,11 +155,11 @@ export function ShareSettingsModal({
               {disabled ? "已暂停" : "正常分享中"}
             </span>
             <ToggleSwitch
-              checked={disabled}
+              checked={!disabled}
               disabled={busy}
-              label={disabled ? "已暂停" : "正常分享中"}
-              onChange={(next) => {
-                setDisabled(next);
+              label="允许公开访问"
+              onChange={(enabled) => {
+                setDisabled(!enabled);
                 setError("");
               }}
             />
@@ -162,16 +167,16 @@ export function ShareSettingsModal({
         </div>
       </div>
 
-      <div className="mt-4 rounded-[12px] bg-[var(--surface-sunken)] p-3">
+      <div className="mt-4 rounded-[var(--radius-md)] bg-[var(--surface-sunken)] p-3">
         <p className="type-caption text-[var(--text-secondary)]">
           更换链接后，旧链接立即失效，有效期、提取码与暂停状态保持不变。
         </p>
-        <div className="mt-3 flex flex-wrap gap-3">
+        <div className="mt-2.5 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={rotateToken}
             disabled={busy}
-            className="type-control-sm text-[var(--accent-text)] disabled:opacity-40"
+            className="rounded-[var(--radius-sm)] px-2.5 py-1 -ml-2.5 type-control-sm text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-hover)] disabled:opacity-[var(--disabled-opacity)]"
           >
             {rotating ? "更换中…" : "更换链接"}
           </button>

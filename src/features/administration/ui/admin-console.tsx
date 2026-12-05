@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { CardHead } from "@/shared/ui/card-head";
+import { IconSliders } from "@/shared/ui/icons";
 import { ToggleSwitch } from "@/shared/ui/toggle-switch";
 import type { RegistrationPolicy } from "@/features/auth/registration-policy";
 
 type PendingSetting = "enabled" | "inviteRequired";
+
+const ICON_POLICY = <IconSliders className="h-[19px] w-[19px]" />;
 
 export function AdminConsole({
   initialPolicy,
@@ -46,17 +50,8 @@ export function AdminConsole({
   }
 
   return (
-    <section className="account-card">
-      <div className="card-head">
-        <div>
-          <h2 className="type-card-title tracking-[-0.01em]">
-            注册策略
-          </h2>
-          <p className="mt-1 type-caption text-[var(--text-secondary)]">
-            修改后立即作用于所有实例和注册入口
-          </p>
-        </div>
-      </div>
+    <section className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-[22px] py-6 shadow-[var(--shadow-card)] md:px-[30px]">
+      <CardHead icon={ICON_POLICY} title="注册策略" />
       <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="flex min-h-[74px] items-center justify-between gap-5 rounded-[var(--radius-md)] bg-[var(--surface-sunken)] px-5 py-4">
           <div>

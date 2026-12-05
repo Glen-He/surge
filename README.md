@@ -88,8 +88,8 @@ pnpm typecheck
 pnpm test:unit
 ```
 
-PostgreSQL 集成测试请使用隔离的测试数据库，可运行 `pnpm test:integration`。浏览器测试会创建和删除账号，必须显式提供隔离库：`E2E_DATABASE_URL=postgresql://... pnpm test:e2e`；命令会先执行生产构建。更多仓库开发约定见 [`AGENTS.md`](./AGENTS.md)。
+运行 `pnpm test:integration` 时，将 `DATABASE_URL` 指向隔离测试库。浏览器测试先执行生产构建，请先按 [`.env.example`](./.env.example) 配置测试密钥、`REPORTS_DATA_DIR` 和其他构建所需变量，再运行 `E2E_DATABASE_URL=postgresql://... pnpm test:e2e`。浏览器测试会在 `E2E_DATABASE_URL` 指定的隔离库中创建和删除账号。更多开发约定见 [`AGENTS.md`](./AGENTS.md)。
 
 ## 许可
 
-SURGE 自有代码和文档采用 MIT License，详见 [`LICENSE`](./LICENSE)。仓库中单独标注的第三方组件继续遵循各自许可；例如内置 ECharts 带有 Apache License 2.0 声明。
+SURGE 自有代码和文档采用 MIT License，详见 [`LICENSE`](./LICENSE)。内置 ECharts 5.5.0 的许可与声明见 [Apache License 2.0](./reports/_shared/LICENSE.echarts) 和 [NOTICE](./reports/_shared/NOTICE.echarts)。

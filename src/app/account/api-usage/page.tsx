@@ -1,27 +1,30 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { requireSession } from "@/features/session/session";
+import { serverEnv } from "@/infrastructure/environment/server";
+import { CodeBlock } from "@/shared/ui/code-block";
+import { IconChevronLeft } from "@/shared/ui/icons";
+import { PageHeader } from "@/shared/ui/page-header";
+import { SectionTitle } from "@/shared/ui/section-title";
 
-const ICON_BACK = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    className="h-[15px] w-[15px]"
-  >
-    <path d="M15 18l-6-6 6-6" />
-  </svg>
-);
+const ICON_BACK = <IconChevronLeft className="h-[15px] w-[15px]" />;
 
 export default async function ApiUsagePage() {
   await requireSession();
 
-  // 站点 origin：curl 示例用（host 头即用户访问的域名）
-  const hs = await headers();
-  const host = hs.get("x-forwarded-host") ?? hs.get("host") ?? "";
-  const proto = hs.get("x-forwarded-proto") ?? "http";
-  const origin = host ? `${proto}://${host}` : "https://你的域名";
+  // 优先使用服务端配置的可信站点 origin，不信任客户端可伪造的 X-Forwarded-Host。
+  let origin = "https://你的域名";
+  if (serverEnv.BETTER_AUTH_URL) {
+    try {
+      origin = new URL(serverEnv.BETTER_AUTH_URL).origin;
+    } catch {
+      origin = "https://你的域名";
+    }
+  } else {
+    const hs = await headers();
+    const host = hs.get("host")?.trim();
+    if (host) origin = `http://${host}`;
+  }
 
   const uploadExample = `curl -X POST ${origin}/api/v1/reports \\
   -H "Authorization: Bearer sgk_你的令牌" \\
@@ -39,32 +42,27 @@ export default async function ApiUsagePage() {
   return (
     <main className="min-h-svh bg-[var(--page-bg)] text-[var(--text-primary)] antialiased">
       <div className="account-shell">
-        {/* 页头 + 右侧返回（与指南页同一视觉轴） */}
-        <div className="mb-[42px] flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="type-page-title tracking-[-0.02em] text-[var(--text-primary)]">
-              API 上传使用说明
-            </h1>
-          </div>
-          <Link href="/account" className="btn-light shrink-0">
-            {ICON_BACK}
-            返回
-          </Link>
-        </div>
+        <PageHeader
+          title="API 上传使用说明"
+          actions={
+            <Link href="/account" className="btn-light shrink-0">
+              {ICON_BACK}
+              返回
+            </Link>
+          }
+        />
 
         {/* 1 快速开始 */}
-        <section className="mb-7 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.015),0_10px_30px_rgba(0,0,0,0.018)] md:px-14">
-          <h2 className="type-section-title tracking-[-0.01em] text-[var(--text-primary)]">
-            快速开始
-          </h2>
-          <ol className="mt-5 flex list-none flex-col gap-3.5">
+        <section className="mb-7 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[var(--shadow-card)] md:px-14">
+          <SectionTitle no={1}>快速开始</SectionTitle>
+          <ol className="flex list-none flex-col gap-3.5">
             {[
               "在「账号与安全 → API 令牌」新建令牌（每账号一个），点眼睛图标可随时查看、一键复制。",
               "把要上传的文件准备好：单个 report.html，或含 report.html 的 zip 压缩包。",
               "用下面的命令上传，成功后返回 {\"ok\":true,\"slug\":\"r_xxxxxxxx\"}。",
             ].map((t, i) => (
               <li key={i} className="flex items-start gap-3 type-body text-[var(--text-primary)]">
-                <span className="mt-[2px] flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full bg-[var(--accent)] type-badge text-[var(--text-on-fill)]">
+                <span className="mt-[2px] flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full bg-[var(--control-bg)] type-badge tabular-nums text-[var(--text-secondary)]">
                   {i + 1}
                 </span>
                 {t}
@@ -74,34 +72,24 @@ export default async function ApiUsagePage() {
         </section>
 
         {/* 2 接口详情 */}
-        <section className="mb-7 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.015),0_10px_30px_rgba(0,0,0,0.018)] md:px-14">
-          <h2 className="type-section-title tracking-[-0.01em] text-[var(--text-primary)]">
-            接口详情
-          </h2>
+        <section className="mb-7 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[var(--shadow-card)] md:px-14">
+          <SectionTitle no={2}>接口详情</SectionTitle>
 
-          <h3 className="mt-7 type-subtitle text-[var(--text-primary)]">
+          <h3 className="type-subtitle text-[var(--text-primary)]">
             上传新汇报
           </h3>
-          <p className="mt-1.5 type-caption text-[var(--text-secondary)]">
-            POST /api/v1/reports
-          </p>
-          <div className="mt-3 overflow-x-auto rounded-[var(--radius-md)] bg-[var(--surface-sunken)] px-5 py-4">
-            <pre className="m-0 whitespace-pre font-mono type-code text-[var(--text-primary)]">
-              {uploadExample}
-            </pre>
+          <div className="mt-3">
+            <CodeBlock label="POST /api/v1/reports" code={uploadExample} />
           </div>
 
           <h3 className="mt-8 type-subtitle text-[var(--text-primary)]">
             替换已有汇报的文件
           </h3>
           <p className="mt-1.5 type-caption text-[var(--text-secondary)]">
-            PATCH /api/v1/reports/&lt;slug&gt;（slug 是上传返回的编号；file
-            可省略，省略则只更新信息）
+            slug 是上传返回的编号；file 可省略，省略则只更新信息
           </p>
-          <div className="mt-3 overflow-x-auto rounded-[var(--radius-md)] bg-[var(--surface-sunken)] px-5 py-4">
-            <pre className="m-0 whitespace-pre font-mono type-code text-[var(--text-primary)]">
-              {replaceExample}
-            </pre>
+          <div className="mt-3">
+            <CodeBlock label="PATCH /api/v1/reports/<slug>" code={replaceExample} />
           </div>
 
           <h3 className="mt-8 type-subtitle text-[var(--text-primary)]">
@@ -132,11 +120,9 @@ export default async function ApiUsagePage() {
         </section>
 
         {/* 3 注意事项 */}
-        <section className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.015),0_10px_30px_rgba(0,0,0,0.018)] md:px-14">
-          <h2 className="type-section-title tracking-[-0.01em] text-[var(--text-primary)]">
-            注意事项
-          </h2>
-          <div className="mt-5 flex flex-col gap-3 type-body text-[var(--text-secondary)]">
+        <section className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-9 py-9 shadow-[var(--shadow-card)] md:px-14">
+          <SectionTitle no={3}>注意事项</SectionTitle>
+          <div className="flex flex-col gap-3 type-body text-[var(--text-secondary)]">
             <p>令牌在令牌卡片中默认打码显示，点眼睛图标可随时查看明文或一键复制；疑似泄露时点「更换令牌」即可让旧值立即失效。</p>
             <p>配额与网页上传共享：个人总存储 2GB，全站 20GB。</p>
             <p>请求频率限制：每分钟 30 次；认证失败 10 分钟内最多 20 次后会暂时锁定。</p>

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import type { DisplayMode } from "@/features/reports/display-mode";
 import { CopyPillButton } from "@/shared/ui/copy-feedback-button";
+import { IconClose, IconExternalLink, IconPlus } from "@/shared/ui/icons";
 import { Modal } from "@/shared/ui/modal/modal";
 import { SelectMenu } from "@/shared/ui/select-menu";
 import { ShareManagementEmptyState } from "@/features/sharing/share-management-empty-state";
@@ -55,6 +57,7 @@ export function ShareBoardsManager({
   const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<ManagedBoard | null>(null);
+  const [deleteError, setDeleteError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function createBoard() {
@@ -83,6 +86,8 @@ export function ShareBoardsManager({
       setNewExpiryDays(0);
       setNewDisabled(false);
       setNewOpen(false);
+    } catch {
+      setNewError("网络异常，请重试");
     } finally {
       setCreating(false);
     }
@@ -143,6 +148,8 @@ export function ShareBoardsManager({
           : board,
       ));
       setEditing(null);
+    } catch {
+      setEditError("网络异常，请重试");
     } finally {
       setSaving(false);
     }
@@ -157,9 +164,12 @@ export function ShareBoardsManager({
       if (response.ok && data?.token) {
         setBoards((current) => current.map((item) => item.id === board.id ? { ...item, token: data.token } : item));
         if (editing?.id === board.id) setEditing({ ...editing, token: data.token });
+        toast.success("链接已更换");
       } else {
         setEditError(data?.error ?? "更换链接失败，请重试");
       }
+    } catch {
+      setEditError("网络异常，请重试");
     } finally {
       setBusyId(null);
     }
@@ -174,7 +184,12 @@ export function ShareBoardsManager({
         setBoards((current) => current.map((item) => item.id === board.id
           ? { ...item, itemCount: item.itemCount - 1, items: item.items.filter((report) => report.slug !== slug) }
           : item));
+      } else {
+        const data = await response.json().catch(() => null);
+        toast.error(data?.error ?? "移除失败，请重试");
       }
+    } catch {
+      toast.error("网络异常，请重试");
     } finally {
       setBusyId(null);
     }
@@ -183,12 +198,18 @@ export function ShareBoardsManager({
   async function deleteBoard() {
     if (!deleting || busyId) return;
     setBusyId(deleting.id);
+    setDeleteError("");
     try {
       const response = await fetch(`/api/share-boards/${deleting.id}`, { method: "DELETE" });
       if (response.ok) {
         setBoards((current) => current.filter((board) => board.id !== deleting.id));
         setDeleting(null);
+      } else {
+        const data = await response.json().catch(() => null);
+        setDeleteError(data?.error ?? "删除失败，请重试");
       }
+    } catch {
+      setDeleteError("网络异常，请重试");
     } finally {
       setBusyId(null);
     }
@@ -196,33 +217,18 @@ export function ShareBoardsManager({
 
   return (
     <section className="mb-14">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="type-section-title tracking-[-0.01em]">分享面板</h2>
         </div>
-        <div className="group/new-board relative shrink-0">
-          <button
-            type="button"
-            aria-label="新建面板"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--text-on-fill)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[transform,background-color,box-shadow] duration-200 ease-out hover:scale-[1.03] hover:bg-[var(--accent-hover)] hover:shadow-[0_6px_16px_rgba(0,113,227,0.2)] active:scale-[0.96]"
-            onClick={() => setNewOpen(true)}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              className="h-[19px] w-[19px] transition-transform duration-200 ease-out group-hover/new-board:rotate-90"
-              aria-hidden="true"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-          <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 type-badge text-[var(--text-primary)] shadow-[0_4px_12px_rgba(0,0,0,0.08)] opacity-0 transition-opacity duration-150 group-hover/new-board:opacity-100 group-hover/new-board:delay-[60ms]">
-            新建面板
-          </span>
-        </div>
+        <button
+          type="button"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 type-control-sm text-[var(--text-on-fill)] transition-colors hover:bg-[var(--accent-hover)]"
+          onClick={() => setNewOpen(true)}
+        >
+          <IconPlus className="h-[14px] w-[14px]" />
+          新建面板
+        </button>
       </div>
 
       {boards.length === 0 ? (
@@ -235,7 +241,7 @@ export function ShareBoardsManager({
           {boards.map((board) => (
             <article
               key={board.id}
-              className="flex flex-col rounded-[var(--radius-xl)] bg-[var(--surface)] px-[22px] py-5 shadow-[0_8px_28px_rgba(0,0,0,0.025)] md:px-[30px]"
+              className="flex flex-col rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-[22px] py-5 shadow-[var(--shadow-card)] md:px-[30px]"
               style={{ height: 280, minHeight: 280, maxHeight: 280 }}
             >
               <div className="flex items-start gap-3">
@@ -245,20 +251,20 @@ export function ShareBoardsManager({
                     <Link
                       href={`/board/${board.token}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="block truncate hover:text-[var(--accent-text)]"
                     >
                       {board.title}
                     </Link>
                   </h3>
-                  <p className="mt-1 truncate type-caption text-[var(--text-secondary)]">{board.passcode ? `提取码 ${board.passcode}` : "无需提取码"} · {board.expiresAt ? `${board.expiresAt.slice(0, 10)} 到期` : "长期有效"} · {board.itemCount} 份汇报 · {board.viewCount} 次浏览</p>
+                  <p className="mt-1 truncate type-caption tabular-nums text-[var(--text-secondary)]">{board.passcode ? `提取码 ${board.passcode}` : "无需提取码"} · {board.expiresAt ? `${board.expiresAt.slice(0, 10)} 到期` : "长期有效"} · {board.itemCount} 份汇报 · {board.viewCount} 次浏览</p>
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 type-badge ${board.disabled ? "bg-[var(--control-bg)] text-[var(--text-secondary)]" : "bg-[var(--success-soft)] text-[var(--success-text)]"}`}>
                   {board.disabled ? "已停用" : "生效中"}
                 </span>
               </div>
 
-              <div className="mt-4 h-[134px] shrink-0 space-y-1.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="mt-4 h-[134px] shrink-0 space-y-1.5 overflow-y-auto">
                 {board.items.length === 0 ? (
                   <p className="flex h-9 items-center rounded-[var(--radius-md)] bg-[var(--surface-sunken)] px-3 type-caption text-[var(--text-secondary)]">暂无汇报，请从汇报的分享弹窗加入</p>
                 ) : board.items.map((report) => (
@@ -275,20 +281,20 @@ export function ShareBoardsManager({
                       aria-label={`从面板移除 ${report.title}`}
                       onClick={() => removeItem(board, report.slug)}
                       disabled={busyId === `${board.id}:${report.slug}`}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--icon-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-text)] disabled:opacity-40"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--icon-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-text)] disabled:opacity-[var(--disabled-opacity)]"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                      <IconClose className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2.5">
-                {/* 与「复制链接」同款浅色胶囊，放在其左侧 */}
+              <div className="flex items-center justify-end gap-2 pt-2.5 sm:gap-3">
+                {/* 与「复制链接」同款浅色胶囊，放在其左侧；窄屏等分防溢出，桌面保持 96px */}
                 <button
                   type="button"
                   onClick={() => openSettings(board)}
-                  className="inline-flex h-8 w-[96px] items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)]"
+                  className="inline-flex h-8 flex-1 items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] sm:w-[96px] sm:flex-none"
                 >
                   设置
                 </button>
@@ -301,12 +307,12 @@ export function ShareBoardsManager({
                   }
                   label="复制链接"
                   disabled={board.disabled}
-                  className="inline-flex h-8 w-[96px] items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:text-[var(--text-disabled)] disabled:opacity-60"
+                  className="inline-flex h-8 flex-1 items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:cursor-not-allowed disabled:text-[var(--text-disabled)] sm:w-[96px] sm:flex-none"
                 />
                 {board.disabled ? (
                   <span
                     aria-disabled="true"
-                    className="inline-flex h-8 w-[96px] cursor-not-allowed items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-disabled)]"
+                    className="inline-flex h-8 flex-1 cursor-not-allowed items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-disabled)] sm:w-[96px] sm:flex-none"
                   >
                     打开面板
                   </span>
@@ -314,14 +320,11 @@ export function ShareBoardsManager({
                   <Link
                     href={`/board/${board.token}`}
                     target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex h-8 w-[96px] items-center justify-center gap-1 rounded-full bg-[var(--accent)] type-control-sm text-[var(--text-on-fill)] transition-colors hover:bg-[var(--accent-hover)]"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[var(--accent)] type-control-sm text-[var(--text-on-fill)] transition-colors hover:bg-[var(--accent-hover)] sm:w-[96px] sm:flex-none"
                   >
                     打开面板
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3" aria-hidden="true">
-                      <path d="M14 5h5v5M19 5l-8 8" />
-                      <path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
-                    </svg>
+                    <IconExternalLink className="h-3 w-3" strokeWidth={2} />
                   </Link>
                 )}
               </div>
@@ -330,15 +333,15 @@ export function ShareBoardsManager({
         </div>
       )}
 
-      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建分享面板" plainHeader busy={creating} dirty={!!newTitle || newPasswordProtected || newExpiryDays !== 0 || newDisabled}>
+      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建分享面板" busy={creating} dirty={!!newTitle || newPasswordProtected || newExpiryDays !== 0 || newDisabled}>
         {/* 2×2 网格：桌面两列（sm+），手机端每列约 142px 放不下「开关框 + 文字」（访问保护框
             开启态需约 188px），退化为 1×4 单列，与分享卡片的 sm:grid-cols-2 模式一致。
             间距口径与新建项目页对齐：列间距 16px = 基本信息行（日期/展示模式）间距；
             行间距 10px = 项目名称容器 → 日期容器的间距（说明/错误槽算在上方容器内） */}
         <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block type-label">面板名称</label>
-            <input value={newTitle} onChange={(event) => { setNewTitle(event.target.value); setNewError(""); }} maxLength={40} placeholder="例如：课题组周会" className="h-[40px] w-full rounded-[var(--radius-md)] border border-[var(--border-control)] px-3 type-input outline-none focus:border-[var(--accent)]" />
+            <label htmlFor="new-board-title" className="mb-2 block type-label">面板名称</label>
+            <input id="new-board-title" value={newTitle} onChange={(event) => { setNewTitle(event.target.value); setNewError(""); }} maxLength={40} placeholder="例如：课题组周会" className="h-[40px] w-full rounded-[var(--radius-md)] border border-[var(--border-control)] px-3 type-input outline-none focus:border-[var(--accent)]" />
           </div>
           <div>
             <span className="mb-2 block type-label">有效期</span>
@@ -357,11 +360,11 @@ export function ShareBoardsManager({
           <div>
             <span className="mb-2 block type-label">访问状态</span>
             <div className="flex h-[40px] items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] px-3">
-              <span className="type-input text-[var(--text-primary)]">暂停公开访问</span>
+              <span className="type-input text-[var(--text-primary)]">{newDisabled ? "已暂停" : "允许公开访问"}</span>
               <ToggleSwitch
-                checked={newDisabled}
-                label="暂停公开访问"
-                onChange={(checked) => { setNewDisabled(checked); setNewError(""); }}
+                checked={!newDisabled}
+                label="允许公开访问"
+                onChange={(enabled) => { setNewDisabled(!enabled); setNewError(""); }}
               />
             </div>
           </div>
@@ -373,7 +376,7 @@ export function ShareBoardsManager({
         </div>
       </Modal>
 
-      <Modal open={!!editing} onClose={() => setEditing(null)} title="面板设置" plainHeader busy={saving} dirty={!!editing && (editTitle !== editing.title || editPasswordProtected !== editing.hasPassword || regeneratePassword || editDisabled !== editing.disabled || editExpiryDays !== editExpiryDaysOnOpen)}>
+      <Modal open={!!editing} onClose={() => setEditing(null)} title="面板设置" busy={saving} dirty={!!editing && (editTitle !== editing.title || editPasswordProtected !== editing.hasPassword || regeneratePassword || editDisabled !== editing.disabled || editExpiryDays !== editExpiryDaysOnOpen)}>
         {editing && (
           <>
             {/* 2×2 网格：上行 面板名称 + 有效期，下行 访问保护 + 访问状态；
@@ -381,8 +384,8 @@ export function ShareBoardsManager({
                 间距口径同新建弹窗：列 16px（= 基本信息行）、行 10px（= 项目名称→日期容器） */}
             <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block type-label">面板名称</label>
-                <input value={editTitle} onChange={(event) => { setEditTitle(event.target.value); setEditError(""); }} maxLength={40} className="h-[40px] w-full rounded-[var(--radius-md)] border border-[var(--border-control)] px-3 type-input outline-none focus:border-[var(--accent)]" />
+                <label htmlFor="edit-board-title" className="mb-2 block type-label">面板名称</label>
+                <input id="edit-board-title" value={editTitle} onChange={(event) => { setEditTitle(event.target.value); setEditError(""); }} maxLength={40} className="h-[40px] w-full rounded-[var(--radius-md)] border border-[var(--border-control)] px-3 type-input outline-none focus:border-[var(--accent)]" />
               </div>
               <div>
                 <span className="mb-2 block type-label">有效期</span>
@@ -409,20 +412,20 @@ export function ShareBoardsManager({
               <div>
                 <span className="mb-2 block type-label">访问状态</span>
                 <div className="flex h-[40px] items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface)] px-3">
-                  <span className="type-input text-[var(--text-primary)]">暂停公开访问</span>
+                  <span className="type-input text-[var(--text-primary)]">{editDisabled ? "已暂停" : "允许公开访问"}</span>
                   <ToggleSwitch
-                    checked={editDisabled}
-                    label="暂停公开访问"
-                    onChange={setEditDisabled}
+                    checked={!editDisabled}
+                    label="允许公开访问"
+                    onChange={(enabled) => setEditDisabled(!enabled)}
                   />
                 </div>
               </div>
             </div>
             <div className="mt-4 rounded-[var(--radius-md)] bg-[var(--surface-sunken)] p-3">
               <p className="type-caption text-[var(--text-secondary)]">更换链接后，旧链接立即失效，面板内容和设置保持不变。</p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                <button type="button" onClick={() => rotateToken(editing)} disabled={busyId === editing.id} className="type-control-sm text-[var(--accent-text)]">{busyId === editing.id ? "更换中…" : "更换链接"}</button>
-                <button type="button" onClick={() => { setEditing(null); setDeleting(editing); }} className="type-control-sm text-[var(--danger-text)]">删除面板</button>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <button type="button" onClick={() => rotateToken(editing)} disabled={busyId === editing.id} className="rounded-[var(--radius-sm)] px-2.5 py-1 -ml-2.5 type-control-sm text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-hover)] disabled:opacity-[var(--disabled-opacity)]">{busyId === editing.id ? "更换中…" : "更换链接"}</button>
+                <button type="button" onClick={() => { setEditing(null); setDeleteError(""); setDeleting(editing); }} className="rounded-[var(--radius-sm)] px-2.5 py-1 type-control-sm text-[var(--danger-text)] transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger-hover)]">删除面板</button>
               </div>
             </div>
             <p className="mt-2 h-[var(--line-height-caption)] type-caption text-[var(--danger-text)]">{editError}</p>
@@ -434,11 +437,12 @@ export function ShareBoardsManager({
         )}
       </Modal>
 
-      <Modal open={!!deleting} onClose={() => setDeleting(null)} title="删除分享面板" plainHeader busy={!!deleting && busyId === deleting.id}>
+      <Modal open={!!deleting} onClose={() => { setDeleting(null); setDeleteError(""); }} title="删除分享面板" busy={!!deleting && busyId === deleting.id}>
         <p className="type-body">删除后，面板链接及已打开的面板汇报会立即失效；原有分享链接不受影响。</p>
-        <p className="mt-2 h-[var(--line-height-caption)] type-caption text-[var(--text-secondary)]">{deleting ? `即将删除：${deleting.title}` : ""}</p>
-        <div className="mt-5 flex justify-end gap-2.5">
-          <button type="button" onClick={() => setDeleting(null)} className="btn-secondary">取消</button>
+        <p className="mt-2 h-[var(--line-height-caption)] truncate type-caption text-[var(--text-secondary)]">{deleting ? `即将删除：${deleting.title}` : ""}</p>
+        <p className="mt-1 h-[var(--line-height-caption)] type-caption text-[var(--danger-text)]">{deleteError}</p>
+        <div className="mt-4 flex justify-end gap-2.5">
+          <button type="button" onClick={() => { setDeleting(null); setDeleteError(""); }} className="btn-secondary">取消</button>
           <button type="button" onClick={deleteBoard} disabled={!deleting || busyId === deleting?.id} className="btn-danger">{busyId === deleting?.id ? "删除中…" : "确认删除"}</button>
         </div>
       </Modal>

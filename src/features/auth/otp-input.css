@@ -4,19 +4,20 @@
   flex-shrink: 0;
 }
 
-/* 邮箱 OTP 统一使用单个胶囊输入框；页面只决定布局，不重复定义视觉。 */
+/* 邮箱 OTP 统一使用圆角矩形输入框（12px），与全站表单几何一致。 */
 .otp-input {
   height: 44px;
   min-width: 0;
   flex: 1;
   border: 1px solid var(--border-control);
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   padding-inline: 16px;
   color: var(--text-primary);
   font-size: var(--font-size-input);
   line-height: var(--line-height-input);
   font-weight: var(--font-weight-regular);
+  font-variant-numeric: tabular-nums;
   text-align: center;
   letter-spacing: 0.25em;
   outline: none;

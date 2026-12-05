@@ -13,26 +13,19 @@
   flex-shrink: 0;
 }
 
-.date-trigger-modal {
-  height: 40px;
-  border-radius: var(--radius-md);
-}
-
 .date-pop {
   /* portal 到 body 后用 fixed 视口定位，top/bottom/left/maxHeight 由
      date-picker.tsx 按触发器位置计算。不能留在 Modal 里：body 的
      overflow-y: auto 会裁切越出部分，.animate-fade-up 的 fill-mode: both
      让弹窗常驻 transform、劫持 fixed 坐标。z-index 需盖过 Modal（z-10）。 */
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-popover);
   width: 280px;
   padding: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow:
-    0 12px 40px rgba(0, 0, 0, 0.12),
-    0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-popover);
   overflow-y: auto; /* 视口过矮时在弹层内部滚动，保证整体不越出视口 */
   animation: fade-in 0.15s ease;
 }
@@ -132,13 +125,6 @@
   background: var(--control-hover);
 }
 
-.date-day-disabled,
-.date-day-disabled:hover {
-  background: transparent;
-  color: var(--text-disabled);
-  cursor: not-allowed;
-}
-
 .date-day-today {
   color: var(--accent-text);
   font-weight: var(--font-weight-semibold);
@@ -176,13 +162,6 @@
 
 .date-year:hover {
   background: var(--control-hover);
-}
-
-.date-year-disabled,
-.date-year-disabled:hover {
-  background: transparent;
-  color: var(--text-disabled);
-  cursor: not-allowed;
 }
 
 .date-year-sel,

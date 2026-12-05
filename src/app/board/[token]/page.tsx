@@ -8,13 +8,17 @@ import { boardUnlockCookieName, findPublicShareBoard, incrementBoardView, should
 import { SharePasswordGate } from "@/features/sharing/share-password-gate";
 import { ShareBoardPublic } from "@/features/sharing/share-board-public";
 import { getOptionalSession } from "@/features/session/session";
+import { IconClose } from "@/shared/ui/icons";
 
 function InvalidBoard() {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-[var(--page-bg)] px-6">
-      <div className="w-full max-w-[400px] rounded-[var(--radius-xl)] bg-[var(--surface)] p-8 text-center shadow-[0_2px_14px_rgba(0,0,0,0.05)]">
-        <h1 className="type-section-title">分享面板无效或已停用</h1>
-        <p className="mt-2 type-caption text-[var(--text-secondary)]">请联系分享者确认面板状态或获取新链接。</p>
+    <main className="flex min-h-svh items-center justify-center bg-[var(--page-bg)] px-6 py-12">
+      <div className="status-card text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-sunken)] text-[var(--icon-muted)]">
+          <IconClose className="h-6 w-6" />
+        </div>
+        <h1 className="type-section-title text-[var(--text-primary)]">分享面板无效或已停用</h1>
+        <p className="mt-2 type-body text-[var(--text-secondary)]">请联系分享者确认面板状态或获取新链接。</p>
       </div>
     </main>
   );

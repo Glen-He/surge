@@ -25,6 +25,7 @@ const reportsURL = `http://localhost:${e2ePort}`;
 process.env.BETTER_AUTH_URL = baseURL;
 // 同一测试进程的两个 loopback host 模拟生产主站域和独立内容域。
 process.env.REPORTS_ORIGIN = reportsURL;
+process.env.TRUSTED_PROXIES = "127.0.0.1,::1";
 process.env.REPORTS_DATA_DIR =
   process.env.E2E_REPORTS_DATA_DIR ?? "/tmp/surge-e2e-reports";
 process.env.SHARE_SECRET = "e2e-share-secret-at-least-32-characters";
@@ -50,7 +51,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `pnpm exec next start --hostname 0.0.0.0 --port ${e2ePort}`,
+    command: `pnpm exec next start --hostname 127.0.0.1 --port ${e2ePort}`,
     url: `${baseURL}/api/health`,
     // 绝不附着到开发者已在运行的应用进程：那可能连接了别的数据库
     // 或 REPORTS_DATA_DIR，让夹具数据看起来不存在。
@@ -58,7 +59,20 @@ export default defineConfig({
     timeout: 120_000,
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    // 模拟代理为两个浏览器提供独立来源，避免并行回归串入同一个限流桶。
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: { "X-Forwarded-For": "198.51.100.41" },
+      },
+    },
+    {
+      name: "webkit",
+      use: {
+        ...devices["Desktop Safari"],
+        extraHTTPHeaders: { "X-Forwarded-For": "198.51.100.42" },
+      },
+    },
   ],
 });

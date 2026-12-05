@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/shared/ui/modal/modal";
+import { IconMonitor, IconSmartphone } from "@/shared/ui/icons";
 import type { AccountSessionSummary } from "@/features/account/account-sessions";
 import { clearGuestClientState } from "@/features/auth/guest/guest-session-client";
 
@@ -11,31 +12,11 @@ type PendingAction =
   | { kind: "others"; count: number }
   | { kind: "current" };
 
-const ICON_DESKTOP = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-    <rect x="3" y="4" width="18" height="14" rx="2" />
-    <path d="M8 20h8" />
-  </svg>
-);
-
-const ICON_MOBILE = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-    <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
-    <path d="M10 18.5h4" />
-  </svg>
-);
-
-const ICON_CHEVRON = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-[14px] w-[14px]">
-    <path d="m9 6 6 6-6 6" />
-  </svg>
-);
-
 function describeUserAgent(userAgent: string | null) {
   const ua = userAgent ?? "";
   const mobile = /Android|iPhone|iPad|Mobile/i.test(ua);
   const browser = /Edg\//.test(ua)
-    ? "Microsoft Edge"
+    ? "Edge"
     : /CriOS\//.test(ua)
       ? "Chrome"
       : /FxiOS\//.test(ua)
@@ -46,7 +27,7 @@ function describeUserAgent(userAgent: string | null) {
             ? "Firefox"
             : /Safari\//.test(ua)
               ? "Safari"
-              : "未知浏览器";
+              : null;
   const system = /iPad/.test(ua)
     ? "iPadOS"
     : /iPhone/.test(ua)
@@ -59,12 +40,17 @@ function describeUserAgent(userAgent: string | null) {
             ? "macOS"
             : /Linux/.test(ua)
               ? "Linux"
-              : "未知系统";
+              : null;
 
-  return { label: `${browser} · ${system}`, mobile };
+  const label =
+    browser && system
+      ? `${browser} · ${system}`
+      : browser ?? system ?? "未知设备";
+
+  return { label, mobile };
 }
 
-const dateTime = new Intl.DateTimeFormat("zh-CN", {
+const dateParts = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
   year: "numeric",
   month: "2-digit",
@@ -74,8 +60,11 @@ const dateTime = new Intl.DateTimeFormat("zh-CN", {
   hour12: false,
 });
 
-function formatDate(value: string) {
-  return dateTime.format(new Date(value));
+function formatActivity(value: string) {
+  const parts = dateParts.formatToParts(new Date(value));
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
 }
 
 export function SessionsManager({
@@ -88,7 +77,12 @@ export function SessionsManager({
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const otherCount = sessions.filter((session) => !session.current).length;
+
+  const currentSession = sessions.find((session) => session.current) ?? null;
+  const otherSessions = sessions.filter((session) => !session.current);
+  const currentDevice = currentSession
+    ? describeUserAgent(currentSession.userAgent)
+    : null;
 
   async function confirmAction() {
     if (!pending || busy) return;
@@ -138,92 +132,143 @@ export function SessionsManager({
     pending?.kind === "current"
       ? "退出当前设备？"
       : pending?.kind === "others"
-        ? "退出其他设备？"
+        ? "退出全部其他设备？"
         : "退出这台设备？";
   const modalDescription =
     pending?.kind === "current"
-      ? "退出后，这台设备需要重新登录才能继续使用该账号。"
+      ? "退出后，本台设备需要重新登录才能继续使用该账号。"
       : pending?.kind === "others"
-        ? `将退出另外 ${pending.count} 个登录会话，当前设备保持登录。`
+        ? `将退出另外 ${pending.count} 个活跃会话，当前设备保持登录。`
         : pending?.kind === "single"
-          ? `${pending.label} 将需要重新登录，当前设备不受影响。`
+          ? `退出后，「${pending.label}」将需要重新登录，当前设备不受影响。`
           : "";
 
   return (
     <>
-      <section className="rounded-[var(--radius-xl)] bg-[var(--surface)] px-9 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.02),0_10px_30px_rgba(0,0,0,0.05)] md:px-14">
-        <div className="flex flex-wrap items-start justify-between gap-5">
-          <div>
-            <h2 className="type-card-title text-[var(--text-primary)]">
-              活跃会话
+      {/* ── 当前设备：独立置顶锚点卡，避免误退出并建立清晰层次 ── */}
+      {currentSession && currentDevice && (
+        <section className="mb-12">
+          <h2 className="mb-4 type-section-title tracking-[-0.01em] text-[var(--text-primary)]">
+            当前设备
+          </h2>
+          <article className="flex flex-wrap items-center gap-4 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-[22px] py-6 shadow-[var(--shadow-card)] md:px-[30px]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+              {currentDevice.mobile ? (
+                <IconSmartphone className="h-5 w-5" />
+              ) : (
+                <IconMonitor className="h-5 w-5" />
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate type-card-title text-[var(--text-primary)]">
+                {currentDevice.label}
+              </h3>
+              <p className="mt-1 truncate type-caption tabular-nums text-[var(--text-secondary)]">
+                最近活跃 {formatActivity(currentSession.updatedAt)}
+                {currentSession.ipAddress ? ` · ${currentSession.ipAddress}` : ""}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setError("");
+                setPending({ kind: "current" });
+              }}
+              className="btn-action-danger shrink-0 disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]"
+            >
+              退出登录
+            </button>
+          </article>
+        </section>
+      )}
+
+      {/* ── 其他设备：单张白卡内以细分割线分行，去冗余时间 ── */}
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <div className="flex items-baseline gap-2.5">
+            <h2 className="type-section-title tracking-[-0.01em] text-[var(--text-primary)]">
+              其他设备
             </h2>
-            <p className="mt-1.5 type-caption text-[var(--text-secondary)]">
-              共 {sessions.length} 个会话；设备名称根据浏览器信息识别，可能存在少量偏差
+            <span className="type-caption tabular-nums text-[var(--text-secondary)]">
+              {otherSessions.length > 0 ? `共 ${otherSessions.length} 个会话` : "暂无"}
+            </span>
+          </div>
+          {otherSessions.length > 0 && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setError("");
+                setPending({ kind: "others", count: otherSessions.length });
+              }}
+              className="btn-action-danger shrink-0 disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]"
+            >
+              退出全部其他设备
+            </button>
+          )}
+        </div>
+
+        {otherSessions.length === 0 ? (
+          <div className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-6 py-12 text-center shadow-[var(--shadow-card)]">
+            <IconMonitor
+              strokeWidth={1.5}
+              className="mx-auto h-10 w-10 text-[var(--icon-muted)]"
+            />
+            <p className="mt-3 type-subtitle text-[var(--text-primary)]">
+              暂无其他活跃设备
+            </p>
+            <p className="mt-1 type-caption text-[var(--text-secondary)]">
+              当前账号仅在本台设备保持登录
             </p>
           </div>
-          <button
-            type="button"
-            disabled={otherCount === 0 || busy}
-            onClick={() => setPending({ kind: "others", count: otherCount })}
-            className="btn-action-danger shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            退出其他设备
-            {ICON_CHEVRON}
-          </button>
-        </div>
-
-        <p className="mt-4 min-h-[1.375rem] type-caption text-[var(--danger-text)]">
-          {error || null}
-        </p>
-
-        <div className="mt-2 grid gap-4">
-          {sessions.map((session) => {
-            const device = describeUserAgent(session.userAgent);
-            return (
-              <article
-                key={session.id}
-                className="flex flex-col gap-5 rounded-[var(--radius-md)] bg-[var(--surface-sunken)] px-5 py-5 sm:flex-row sm:items-center"
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--surface)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                  {device.mobile ? ICON_MOBILE : ICON_DESKTOP}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="type-subtitle text-[var(--text-primary)]">
+        ) : (
+          <div className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-[22px] shadow-[var(--shadow-card)] md:px-[30px]">
+            {otherSessions.map((session, index) => {
+              const device = describeUserAgent(session.userAgent);
+              return (
+                <article
+                  key={session.id}
+                  className={`flex items-center gap-3.5 py-4 ${
+                    index > 0 ? "border-t border-[var(--border-subtle)]" : ""
+                  }`}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--control-bg)] text-[var(--text-primary)]">
+                    {device.mobile ? (
+                      <IconSmartphone className="h-[19px] w-[19px]" />
+                    ) : (
+                      <IconMonitor className="h-[19px] w-[19px]" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate type-subtitle text-[var(--text-primary)]">
                       {device.label}
                     </h3>
-                    {session.current && <span className="badge-success">当前设备</span>}
+                    <p className="mt-0.5 truncate type-caption tabular-nums text-[var(--text-secondary)]">
+                      最近活跃 {formatActivity(session.updatedAt)}
+                      {session.ipAddress ? ` · ${session.ipAddress}` : ""}
+                    </p>
                   </div>
-                  <p className="mt-1.5 type-caption text-[var(--text-secondary)]">
-                    最近活动 {formatDate(session.updatedAt)}
-                    {session.ipAddress ? ` · IP ${session.ipAddress}` : ""}
-                  </p>
-                  <p className="mt-0.5 type-caption text-[var(--text-secondary)]">
-                    登录于 {formatDate(session.createdAt)} · 有效至 {formatDate(session.expiresAt)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    setPending(
-                      session.current
-                        ? { kind: "current" }
-                        : {
-                            kind: "single",
-                            sessionId: session.id,
-                            label: device.label,
-                          },
-                    )
-                  }
-                  className="btn-action-danger self-end disabled:cursor-not-allowed disabled:opacity-40 sm:self-auto"
-                >
-                  退出
-                </button>
-              </article>
-            );
-          })}
-        </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setError("");
+                      setPending({
+                        kind: "single",
+                        sessionId: session.id,
+                        label: device.label,
+                      });
+                    }}
+                    className="btn-action-danger shrink-0 disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]"
+                  >
+                    退出
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <Modal
@@ -235,12 +280,14 @@ export function SessionsManager({
         }}
         title={modalTitle}
         busy={busy}
-        plainHeader
       >
         <p className="type-body text-[var(--text-secondary)]">
           {modalDescription}
         </p>
-        <p className="mt-2 min-h-[1.25rem] type-caption text-[var(--danger-text)]">
+        <p
+          role="alert"
+          className="mt-2 min-h-[var(--line-height-caption)] type-caption text-[var(--danger-text)]"
+        >
           {error || null}
         </p>
         <div className="modal-actions">

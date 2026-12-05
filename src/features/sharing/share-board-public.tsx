@@ -24,10 +24,10 @@ export function ShareBoardPublic({ title, token, items }: {
   return (
     <main className="min-h-svh bg-[var(--page-bg)] text-[var(--text-primary)] antialiased">
       <div className="account-shell">
-        <div className="mb-[46px]">
+        <div className="mb-[42px]">
           <p className="type-label tracking-[0.08em] text-[var(--text-secondary)]">SURGE 分享面板</p>
           <h1 className="mt-2 type-page-title tracking-[-0.02em]">{title}</h1>
-          <p className="mt-2 type-body text-[var(--text-secondary)]">{items.length > 0 ? `共 ${items.length} 份汇报` : "暂时没有可查看的汇报"}</p>
+          <p className="mt-2 type-body tabular-nums text-[var(--text-secondary)]">{items.length > 0 ? `共 ${items.length} 份汇报` : "暂时没有可查看的汇报"}</p>
         </div>
 
         {items.length === 0 ? (

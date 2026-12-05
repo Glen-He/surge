@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CopyIconButton } from "@/shared/ui/copy-feedback-button";
+import { IconLock } from "@/shared/ui/icons";
 import { TopNotice } from "@/features/auth/top-notice";
 import {
   subscribeGuestOtp,
@@ -52,17 +53,7 @@ export function GuestOtpModal() {
     >
       <div className="flex h-full items-center" style={{ gap: 10 }}>
           {/* 左：20px 蓝色线框锁 */}
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--accent-text)"
-            strokeWidth={1.8}
-            className="h-5 w-5 shrink-0"
-            aria-hidden="true"
-          >
-            <rect x="4" y="11" width="16" height="10" rx="3" />
-            <path d="M8 11V8a4 4 0 1 1 8 0v3" />
-          </svg>
+          <IconLock className="h-5 w-5 shrink-0 text-[var(--accent-text)]" />
 
           {/* 单一行：标题 + 数字 + 复制按钮，全部同一水平线 */}
           <span
