@@ -34,7 +34,7 @@
 ## 三、表格与图表
 
 - **[MUST] 表格规范**：外框 `1px solid var(--line)` + `12px` 圆角 + `overflow: clip` 保证四角连续；默认 `table-layout: fixed`；单元格顶部对齐、最后一行去底边；行悬停仅变 `--soft` 底色无位移。分组表仅合并共享身份单元格（标记 `data-grouped-rows`，每组一个 `tbody`，身份格浅灰蓝 `#f8fafc` 垂直居中，悬停不改变身份格底色）。
-- **[MUST] 图表规范**：交互图使用平台 ECharts（查询 `reports/_shared/platform-manifest.json` 引用 `/platform/<fileName>`，不打进汇报包，不用外站 CDN）；初始化默认关闭入场动画；tooltip 白底浅边 `9px` 圆角、数值 `400` 字重；柱图 `axisPointer` 极淡底 `rgba(96,124,170,.025)`；数据/库加载失败须展示明确错误态；容器尺寸变化或折叠展开后调用 `resize()`。
+- **[MUST] 图表规范**：交互图使用平台 ECharts（从 `reports/_shared/platform-manifest.json` 的 `echarts` 条目获取文件名并引用 `/platform/<fileName>`，不打进汇报包，不用外站 CDN）；初始化默认关闭入场动画；tooltip 白底浅边 `9px` 圆角、数值 `400` 字重；柱图 `axisPointer` 极淡底 `rgba(96,124,170,.025)`；数据/库加载失败须展示明确错误态；容器尺寸变化或折叠展开后调用 `resize()`。
 - **[SHOULD] 图表尺寸与图例**：普通图默认高 `340px`，高密度/大样本图按信息量增高；图例默认右上与绘图区右缘齐平（`10×10px` 圆角标记），不遮挡数据与轴标题。
 - **[SHOULD] 卡片组合与折叠区**：同行小卡用 CSS Grid 等宽等高（圆角 `16px`、内边距 `20px`），并排卡底部文献用 `margin-top: auto` 贴底对齐；详尽原始表与逐模型参数放本页折叠区默认收起，折叠摘要使用共享圆形加/减号控件。
 

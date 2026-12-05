@@ -28,7 +28,7 @@ assets/
 
 ## 自托管部署
 
-项目当前使用 Node.js 24+、pnpm 11.21 和 PostgreSQL 18。生产环境还需要可发送邮件的 SMTP 服务、HTTPS 反向代理，以及应用目录之外的持久化报告存储卷。
+项目当前使用 Node.js 24+、pnpm 12.26 和 PostgreSQL 18。生产环境还需要可发送邮件的 SMTP 服务、HTTPS 反向代理，以及应用目录之外的持久化报告存储卷。
 
 ```bash
 git clone https://github.com/Glen-He/surge.git
@@ -92,4 +92,4 @@ pnpm test:unit
 
 ## 许可
 
-SURGE 自有代码和文档采用 MIT License，详见 [`LICENSE`](./LICENSE)。内置 ECharts 5.5.0 的许可与声明见 [Apache License 2.0](./reports/_shared/LICENSE.echarts) 和 [NOTICE](./reports/_shared/NOTICE.echarts)。
+SURGE 自有代码和文档采用 MIT License，详见 [`LICENSE`](./LICENSE)。内置 ECharts 6.1.0 与现有汇报使用的 5.5.0 均采用 [Apache License 2.0](./reports/_shared/LICENSE.echarts)，随附声明见 [6.1.0 NOTICE](./reports/_shared/NOTICE.echarts-6.1.0) 和 [5.5.0 NOTICE](./reports/_shared/NOTICE.echarts)。

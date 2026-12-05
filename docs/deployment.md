@@ -1,6 +1,6 @@
 # 云服务器部署
 
-SURGE 使用 Node.js 24+、pnpm 11.21.0 和 PostgreSQL 18。生产运行在云服务器，应用进程由服务管理器维护；数据库和报告目录使用持久化存储。基础安装步骤见 [README](../README.md)，完整变量见 [`.env.example`](../.env.example)。
+SURGE 使用 Node.js 24+、pnpm 12.26.0 和 PostgreSQL 18。生产运行在云服务器，应用进程由服务管理器维护；数据库和报告目录使用持久化存储。基础安装步骤见 [README](../README.md)，完整变量见 [`.env.example`](../.env.example)。
 
 ## 网络入口和域名
 

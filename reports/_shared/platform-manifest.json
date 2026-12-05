@@ -1,5 +1,10 @@
 {
   "echarts": {
+    "fileName": "echarts.b66b25aeb4df84e3.min.js",
+    "sha256_16": "b66b25aeb4df84e3",
+    "contentType": "text/javascript; charset=utf-8"
+  },
+  "echarts-5.5.0": {
     "fileName": "echarts.42f8329d989b6f65.min.js",
     "sha256_16": "42f8329d989b6f65",
     "contentType": "text/javascript; charset=utf-8"

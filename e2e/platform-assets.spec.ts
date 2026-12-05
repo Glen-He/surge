@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type FrameLocator, type Page } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { auth } from "@/features/auth/auth";
 import { db } from "@/infrastructure/database/client";
@@ -11,6 +11,7 @@ import {
   shareTokenHash,
 } from "@/features/sharing/share-credentials";
 import { generateShareToken } from "@/features/sharing/report-share";
+import platformAssets from "../reports/_shared/platform-manifest.json";
 import {
   copyReportFixture,
   PLATFORM_REPORT_FIXTURES,
@@ -26,7 +27,7 @@ import {
 // 3Dmol 懒加载及 ECharts + data.js；模板 T 使用 tpl-01。E2E 不依赖
 // 被 gitignore 排除的 workshop，确保每次运行都使用相同的输入。
 
-const ECHARTS_URL_FILE = "echarts.42f8329d989b6f65.min.js";
+const ECHARTS_URL_FILE = platformAssets.echarts.fileName;
 
 // 当前 Playwright 版本 Response 无 fromCache()；缓存命中改由
 // platformEchartsTiming 的 ResourceTiming（transferSize===0）验证
@@ -384,6 +385,16 @@ test("平台资源与 capability 安全边界", async () => {
   );
   expect(ok.headers()["x-content-type-options"]).toBe("nosniff");
   expect(ok.headers()["content-type"]).toBe("text/javascript; charset=utf-8");
+
+  // 已发布的报告直接引用旧版内容哈希，升级后必须继续返回原文件。
+  const legacyFile = "echarts.42f8329d989b6f65.min.js";
+  const legacy = await fixture.context!.request.get(
+    `${reportsOrigin}/platform/${legacyFile}`,
+  );
+  expect(legacy.status()).toBe(200);
+  expect(legacy.headers()["cache-control"]).toBe(ok.headers()["cache-control"]);
+  const legacyHash = createHash("sha256").update(await legacy.body()).digest("hex");
+  expect(legacyHash.slice(0, 16)).toBe("42f8329d989b6f65");
 
   // 未知文件 / 未带 hash / 错误 hash / 嵌套段 → 一律 404
   for (const bad of [
