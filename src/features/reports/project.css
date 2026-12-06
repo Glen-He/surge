@@ -240,14 +240,14 @@ textarea.project-input {
   color: var(--danger-text);
 }
 
-/* 页面级成对按钮（位于灰画布）：严格统一 L 档 40px 高度，与页头 .btn-light 同档 */
+/* 页面级成对按钮（位于灰画布）：严格统一 L 档 36px 高度，与全站按钮体系一致 */
 .btn-create {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 110px;
-  height: 40px;
+  width: 104px;
+  height: 36px;
   background: var(--accent);
   color: var(--text-on-fill);
   border: 0;
@@ -274,8 +274,8 @@ textarea.project-input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 110px;
-  height: 40px;
+  width: 104px;
+  height: 36px;
   background: var(--surface);
   border: 1px solid var(--border-control);
   border-radius: 999px;

@@ -273,18 +273,18 @@ function ShareDialog({
       <div
         role="tablist"
         aria-label="分享方式"
-        className="relative mb-5 grid h-[42px] grid-cols-2 rounded-full bg-[var(--control-bg)] p-1"
+        className="relative mb-5 grid h-[36px] grid-cols-2 rounded-full bg-[var(--control-bg)] p-[3px]"
       >
         <span
           aria-hidden
           data-testid="share-tab-indicator"
-          className="absolute bottom-1 left-1 top-1 rounded-full bg-[var(--surface)]"
+          className="absolute bottom-[3px] left-[3px] top-[3px] rounded-full bg-[var(--surface)]"
           style={{
-            width: "calc((100% - 8px) / 2)",
+            width: "calc((100% - 6px) / 2)",
             transform: tab === "boards" ? "translateX(0)" : "translateX(100%)",
             transition: "transform 300ms cubic-bezier(0.4, 0, 0.2, 1)",
             boxShadow:
-              "0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.03)",
+              "0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05)",
           }}
         />
         <button
@@ -294,8 +294,8 @@ function ShareDialog({
           aria-selected={tab === "boards"}
           aria-controls="share-panel-boards"
           onClick={() => setTab("boards")}
-          className={`relative z-10 h-[34px] rounded-full type-control transition-colors ${
-            tab === "boards" ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"
+          className={`relative z-10 h-[30px] rounded-full type-control transition-colors ${
+            tab === "boards" ? "font-semibold! text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           分享面板
@@ -307,8 +307,8 @@ function ShareDialog({
           aria-selected={tab === "links"}
           aria-controls="share-panel-links"
           onClick={() => setTab("links")}
-          className={`relative z-10 h-[34px] rounded-full type-control transition-colors ${
-            tab === "links" ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"
+          className={`relative z-10 h-[30px] rounded-full type-control transition-colors ${
+            tab === "links" ? "font-semibold! text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           分享链接

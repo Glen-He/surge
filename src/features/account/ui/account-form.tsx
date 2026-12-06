@@ -241,18 +241,12 @@ export function AccountForm({
                     <p className="settings-row-title truncate">
                       {displayName ?? email}
                     </p>
-                    <span
-                      className={`settings-status-badge ${isGuest ? "" : "settings-status-badge-desktop"}`}
-                      data-tone={isGuest ? "accent" : "success"}
-                    >
-                      {isGuest ? "游客模式" : "已验证"}
-                    </span>
-                    {isAdmin && (
+                    {isGuest && (
                       <span
-                        className="settings-status-badge settings-status-badge-desktop"
-                        data-tone="neutral"
+                        className="settings-status-badge"
+                        data-tone="accent"
                       >
-                        管理员
+                        游客模式
                       </span>
                     )}
                   </div>
@@ -412,7 +406,7 @@ export function AccountForm({
         {/* ── 板块 4：系统管理（仅管理员可见）── */}
         {adminSection}
 
-        {/* ── 底部收尾：与页头「返回」统一 40px 高度，删除账号以弱文字置于左侧防误触 ── */}
+        {/* ── 底部收尾：与页头「返回」及全站弹窗统一 36px 高度，删除账号以弱文字置于左侧防误触 ── */}
         <section className="settings-page-actions">
           {!deletionRequestedAt && (
             <button
@@ -426,7 +420,7 @@ export function AccountForm({
           <button
             type="button"
             onClick={() => setOpenSignOut(true)}
-            className="btn-danger btn-lg"
+            className="btn-danger"
           >
             退出登录
           </button>

@@ -207,13 +207,13 @@ test("登录与注册切换不会改变认证卡片尺寸", async ({ page }, tes
       const forgotPassword = await page
         .getByRole("link", { name: "忘记密码？" })
         .boundingBox();
-      expect(loginLayout[".auth-tabs"]?.height).toBe(38);
+      expect(loginLayout[".auth-tabs"]?.height).toBe(36);
       expect(loginLayout["#auth-email"]?.height).toBe(44);
       expect(loginLayout["#auth-password"]?.height).toBe(44);
       expect(loginSubmit).not.toBeNull();
       expect(loginGuest).not.toBeNull();
-      expect(loginSubmit?.height).toBe(40);
-      expect(loginGuest?.height).toBe(40);
+      expect(loginSubmit?.height).toBe(36);
+      expect(loginGuest?.height).toBe(36);
       expect(loginSubmit?.width).toBe(loginGuest?.width);
       expect(loginSubmit!.x).toBeLessThan(loginGuest!.x);
       expect(forgotPassword).not.toBeNull();
@@ -1286,6 +1286,12 @@ test("密码登录、重新验证与分享弹窗交互保持稳定", async ({ pa
     height: (element as HTMLElement).offsetHeight,
   }));
   const indicator = page.getByTestId("share-tab-indicator");
+  const boardTab = page.getByRole("tab", { name: "分享面板" });
+  const linkTab = page.getByRole("tab", { name: "分享链接" });
+  await expect(page.getByRole("tablist", { name: "分享方式" })).toHaveCSS("height", "36px");
+  await expect(boardTab).toHaveCSS("height", "30px");
+  await expect(boardTab).toHaveCSS("font-weight", "600");
+  await expect(linkTab).toHaveCSS("font-weight", "500");
 
   await page.getByLabel("面板名称").fill("带密码的测试面板");
   const boardProtection = page.getByRole("switch", { name: "无需提取码" });
@@ -1346,12 +1352,11 @@ test("密码登录、重新验证与分享弹窗交互保持稳定", async ({ pa
   }));
   expect(boardSizeAfterCreate).toEqual(boardSize);
 
-  await page.getByRole("tab", { name: "分享链接" }).click();
+  await linkTab.click();
   await expect(page.getByRole("tabpanel", { name: "分享链接" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "分享链接" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await expect(linkTab).toHaveAttribute("aria-selected", "true");
+  await expect(linkTab).toHaveCSS("font-weight", "600");
+  await expect(boardTab).toHaveCSS("font-weight", "500");
   await expect(indicator).toHaveAttribute(
     "style",
     /transform: translateX\(100%\)/,

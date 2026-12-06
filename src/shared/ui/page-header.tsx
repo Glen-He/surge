@@ -22,7 +22,7 @@ export function PageHeader({
         {meta}
       </div>
       {actions && (
-        <div className="ml-auto flex shrink-0 items-center gap-2.5">
+        <div className="ml-auto mt-[2px] flex shrink-0 items-center gap-2.5">
           {actions}
         </div>
       )}

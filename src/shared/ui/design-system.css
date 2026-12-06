@@ -289,10 +289,10 @@ textarea:is(:autofill, :-webkit-autofill) {
   cursor: not-allowed;
 }
 
-/* ============ 按钮（白底零边框、灰画布白底轻描边；四档 40 / 36 / 32 / 28px） ============ */
+/* ============ 按钮（白底零边框、灰画布白底轻描边；三档 36 / 32 / 28px） ============ */
 /* 规则：全部 999px 胶囊；白底表面严禁线条边框，统一使用无边框色块填充；
    灰画布（#f5f5f7）上的中性导航与取消按钮使用白底轻描边保持通透与边缘清晰。 */
-/* M 档标准主操作（弹窗底栏 / 区块主按钮）：实心蓝 36px；页面级加 .btn-lg 升至 40px */
+/* L 档标准主操作（弹窗底栏 / 区块主按钮 / 页面级主提交）：实心蓝 36px */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -355,7 +355,7 @@ textarea:is(:autofill, :-webkit-autofill) {
   cursor: not-allowed;
 }
 
-/* M 档标准高危确认：实心红 36px；页面级退出登录加 .btn-lg 升至 40px */
+/* L 档标准高危确认（弹窗确认 / 退出登录）：实心红 36px */
 .btn-danger {
   display: inline-flex;
   align-items: center;
@@ -418,13 +418,6 @@ textarea:is(:autofill, :-webkit-autofill) {
   color: var(--text-secondary);
   opacity: 0.65;
   cursor: not-allowed;
-}
-
-/* L 档页面级修饰类（40px）：与页头 .btn-light 严格同高，用于页底操作与独立单卡主提交 */
-.btn-lg {
-  height: 40px;
-  padding: 0 20px;
-  min-width: 100px;
 }
 
 /* 行内/卡片等宽胶囊（32×96px，无边框）：用户中心、登录设备、邀请页与分享管理全站复用 */
@@ -636,12 +629,12 @@ textarea:is(:autofill, :-webkit-autofill) {
   box-shadow: var(--shadow-card);
 }
 
-/* 灰画布页头导航胶囊（返回 / 用户中心 / 分享管理 / 制作指南）：纯白底 + 轻描边，悬停加深 */
+/* 灰画布页头导航胶囊（返回 / 用户中心 / 分享管理 / 制作指南）：纯白底 + 轻描边，统一 L 档 36px */
 .btn-light {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 40px;
+  height: 36px;
   padding: 0 16px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);

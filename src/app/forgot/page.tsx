@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
           )}
           <Link
             href="/"
-            className="btn-primary btn-lg mt-7 w-full"
+            className="btn-primary mt-7 w-full"
           >
             返回登录
           </Link>
@@ -118,7 +118,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="btn-primary btn-lg mt-3 w-full"
+            className="btn-primary mt-3 w-full"
           >
             {loading ? "发送中…" : "发送重置链接"}
           </button>

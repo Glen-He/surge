@@ -339,10 +339,13 @@
 .storage-sort-btn[aria-pressed="true"] {
   background: var(--surface);
   color: var(--text-primary);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  font-weight: var(--font-weight-semibold);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-/* 用户中心页底操作栏：退出登录通过 .btn-lg 与页头「返回」(.btn-light) 严格统一 40px */
+/* 用户中心页底操作栏：退出登录与页头「返回」(.btn-light) 及全站弹窗按钮严格统一 36px */
 .settings-page-actions {
   display: flex;
   align-items: center;
@@ -398,11 +401,6 @@
   color: var(--accent-text);
 }
 
-.settings-status-badge[data-tone="neutral"] {
-  background: var(--control-bg);
-  color: var(--text-secondary);
-}
-
 /* 登录设备裸图标：20px 轻线形，不套厚重方块底 */
 .settings-device-icon {
   display: grid;
@@ -455,11 +453,5 @@
 
   .settings-row {
     gap: 14px;
-  }
-}
-
-@media (max-width: 640px) {
-  .settings-identity-row .settings-status-badge-desktop {
-    display: none;
   }
 }

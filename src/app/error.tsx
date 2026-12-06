@@ -26,7 +26,7 @@ export default function ErrorPage({
         <p className="mt-2 type-body text-[var(--text-secondary)]">
           数据没有丢失。请重试一次；如果仍然失败，稍后再回来看看。
         </p>
-        <button type="button" onClick={reset} className="btn-primary btn-lg mt-6">
+        <button type="button" onClick={reset} className="btn-primary mt-6">
           重新加载
         </button>
       </div>
