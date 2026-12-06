@@ -30,6 +30,7 @@ export function Modal({
   busy = false,
   dirty = false,
   wide = false,
+  lockHeight = false,
   bodyClassName = "",
   children,
 }: {
@@ -42,6 +43,8 @@ export function Modal({
   dirty?: boolean;
   /** 宽内容（如 PDF 阅读器）使用的大号布局 */
   wide?: boolean;
+  /** 多步骤向导锁定外壳高度，避免步骤切换时弹框上下跳动；普通动态内容弹窗默认随内容自适应 */
+  lockHeight?: boolean;
   /** 多步骤内容可预留统一高度，后续变化只在 body 内部滚动 */
   bodyClassName?: string;
   children: ReactNode;
@@ -98,19 +101,17 @@ export function Modal({
     };
   }, [open]);
 
-  // Modal 打开后锁定外壳高度。后续步骤、错误提示、异步内容和放弃确认
-  // 只允许在 body 内部变化，不能再次撑大或缩小整张卡片。
+  // 仅多步骤向导 Modal（显式 lockHeight）在打开后锁定外壳高度，避免步骤切换跳动；
+  // 普通动态内容弹窗（如新建令牌/生成邀请码）随内容自适应，避免高度变高时底部按钮被裁切。
   useLayoutEffect(() => {
-    if (!mounted || !open) return;
+    if (!mounted || !open || !lockHeight) return;
     const root = rootRef.current;
     if (!root) return;
-    // offsetHeight 不受入场 transform 影响，避免把 0.98 缩放后的视觉高度
-    // 误当成布局高度，造成 Modal 打开后再跳一次。
     root.style.height = `${root.offsetHeight}px`;
     return () => {
       root.style.height = "";
     };
-  }, [mounted, open]);
+  }, [mounted, open, lockHeight]);
 
   // 用户发起的关闭：busy 忽略；dirty 先确认
   function requestClose() {
@@ -247,7 +248,7 @@ export function Modal({
                 <button
                   type="button"
                   onClick={closeNow}
-                  className="btn-danger-outline"
+                  className="btn-danger-soft"
                 >
                   放弃
                 </button>

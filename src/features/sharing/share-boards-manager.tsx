@@ -223,7 +223,7 @@ export function ShareBoardsManager({
         </div>
         <button
           type="button"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 type-control-sm text-[var(--text-on-fill)] transition-colors hover:bg-[var(--accent-hover)]"
+          className="btn-primary shrink-0"
           onClick={() => setNewOpen(true)}
         >
           <IconPlus className="h-[14px] w-[14px]" />
@@ -290,11 +290,11 @@ export function ShareBoardsManager({
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2.5 sm:gap-3">
-                {/* 与「复制链接」同款浅色胶囊，放在其左侧；窄屏等分防溢出，桌面保持 96px */}
+                {/* 与全站共享的 96×32 无边框胶囊；窄屏等分防溢出 */}
                 <button
                   type="button"
                   onClick={() => openSettings(board)}
-                  className="inline-flex h-8 flex-1 items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] sm:w-[96px] sm:flex-none"
+                  className="btn-pill btn-pill-mobile-fluid"
                 >
                   设置
                 </button>
@@ -307,12 +307,12 @@ export function ShareBoardsManager({
                   }
                   label="复制链接"
                   disabled={board.disabled}
-                  className="inline-flex h-8 flex-1 items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:cursor-not-allowed disabled:text-[var(--text-disabled)] sm:w-[96px] sm:flex-none"
+                  className="btn-pill btn-pill-mobile-fluid"
                 />
                 {board.disabled ? (
                   <span
                     aria-disabled="true"
-                    className="inline-flex h-8 flex-1 cursor-not-allowed items-center justify-center rounded-full bg-[var(--control-bg)] type-control-sm text-[var(--text-disabled)] sm:w-[96px] sm:flex-none"
+                    className="btn-pill btn-pill-mobile-fluid cursor-not-allowed text-[var(--text-disabled)] opacity-65"
                   >
                     打开面板
                   </span>
@@ -321,7 +321,7 @@ export function ShareBoardsManager({
                     href={`/board/${board.token}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[var(--accent)] type-control-sm text-[var(--text-on-fill)] transition-colors hover:bg-[var(--accent-hover)] sm:w-[96px] sm:flex-none"
+                    className="btn-pill-primary btn-pill-mobile-fluid"
                   >
                     打开面板
                     <IconExternalLink className="h-3 w-3" strokeWidth={2} />

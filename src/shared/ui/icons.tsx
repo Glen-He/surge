@@ -180,12 +180,11 @@ export function IconUser(props: IconProps) {
   );
 }
 
-export function IconUserPlus(props: IconProps) {
+export function IconCamera(props: IconProps) {
   return (
     <BaseIcon {...props}>
-      <circle cx="9.2" cy="8.2" r="3.4" />
-      <path d="M3.5 19.2c.9-2.8 3-4.4 5.7-4.4s4.8 1.6 5.7 4.4" />
-      <path d="M18.2 8.5v5.6M15.4 11.3h5.6" />
+      <path d="M4 9a2.8 2.8 0 0 1 2.8-2.8h1.3a1.6 1.6 0 0 0 1.3-.7l.7-1.1a1.6 1.6 0 0 1 1.3-.7h1.2a1.6 1.6 0 0 1 1.3.7l.7 1.1a1.6 1.6 0 0 0 1.3.7h1.3A2.8 2.8 0 0 1 20 9v8.2a2.8 2.8 0 0 1-2.8 2.8H6.8A2.8 2.8 0 0 1 4 17.2V9Z" />
+      <circle cx="12" cy="13" r="3.2" />
     </BaseIcon>
   );
 }

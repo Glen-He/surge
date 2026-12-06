@@ -20,7 +20,8 @@ export const authRequestPolicy = createAuthMiddleware(async (ctx) => {
   if (
     ctx.path === "/change-password" ||
     ctx.path === "/change-email" ||
-    ctx.path === "/delete-user"
+    ctx.path === "/delete-user" ||
+    ctx.path === "/update-user"
   ) {
     throw new APIError("FORBIDDEN", {
       message: "请使用平台账号设置入口",

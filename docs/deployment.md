@@ -2,6 +2,13 @@
 
 SURGE 使用 Node.js 24+、pnpm 12.26.0 和 PostgreSQL 18。生产运行在云服务器，应用进程由服务管理器维护；数据库和报告目录使用持久化存储。基础安装步骤见 [README](../README.md)，完整变量见 [`.env.example`](../.env.example)。
 
+## 项目代码分发
+
+- **[MUST] Mac 与 zjpt**。Mac 的代码提交成功推送到 GitHub 后，由 Mac 通过 SSH 发起 zjpt 更新。zjpt 从 GitHub 拉取对应分支，核对当前提交 SHA 与本次已推送的目标 SHA 一致。
+- **[MUST] Orion**。生产部署时在 Orion 直接从 GitHub 拉取目标提交，核对 SHA 后再构建和部署。GitHub 推送后的 zjpt 更新与 Orion 部署是独立操作。
+
+汇报工作区同步和线上 API 发布按[汇报发布规范](./standards/report-publishing.md)执行。
+
 ## 网络入口和域名
 
 配置两个 HTTPS origin，例如主站 `https://surge.example.com` 和内容域 `https://reports.example.net`，分别填写 `BETTER_AUTH_URL` 与 `REPORTS_ORIGIN`。内容域不得设置主站会话 Cookie；不要给认证 Cookie 设置覆盖两者的父域。两域均代理到同一应用，应用自身负责内容域隔离与 capability 校验。不要通过静态文件服务直接公开 `REPORTS_DATA_DIR`。

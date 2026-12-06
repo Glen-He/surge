@@ -172,7 +172,7 @@ export function ShareLinksManager({
                     href={href}
                     target={newTab ? "_blank" : undefined}
                     rel={newTab ? "noopener noreferrer" : undefined}
-                    className="inline-flex h-8 w-[96px] items-center justify-center gap-1 rounded-full bg-[var(--accent)] type-control-sm text-[var(--text-on-fill)] transition-colors hover:bg-[var(--accent-hover)]"
+                    className="btn-pill-primary"
                   >
                     {newTab ? "打开网页" : "打开汇报"}
                     {newTab && <IconExternalLink className="h-3 w-3" strokeWidth={2} />}

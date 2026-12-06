@@ -56,5 +56,6 @@ describe("原生认证入口", () => {
     mocks.query.mockResolvedValue({ rows: [{ id: "user" }] });
     await expect(policy({ path: "/sign-in/email-otp", headers: new Headers({ "x-surge-registration-proof": registrationInternalProof(email, "sign-in") }), body: { email } })).resolves.toBeDefined();
     await expect(policy({ path: "/sign-out", headers: new Headers({ cookie: "session=b", "x-surge-end-session-proof": internalAuthProof("end-session", "session=a") }) })).rejects.toThrow("请使用平台退出登录入口");
+    await expect(policy({ path: "/update-user", headers: new Headers(), body: { name: "bypass" } })).rejects.toThrow("请使用平台账号设置入口");
   });
 });

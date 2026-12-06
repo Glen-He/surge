@@ -57,7 +57,7 @@ export default async function ApiUsagePage() {
           <SectionTitle no={1}>快速开始</SectionTitle>
           <ol className="flex list-none flex-col gap-3.5">
             {[
-              "在「账号与安全 → API 令牌」新建令牌（每账号一个），点眼睛图标可随时查看、一键复制。",
+              "在「用户中心 → API 令牌」新建令牌（每账号一个），可一键复制或在管理弹窗中查看与更换。",
               "把要上传的文件准备好：单个 report.html，或含 report.html 的 zip 压缩包。",
               "用下面的命令上传，成功后返回 {\"ok\":true,\"slug\":\"r_xxxxxxxx\"}。",
             ].map((t, i) => (

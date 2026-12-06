@@ -44,6 +44,7 @@ import { SCOPED_SHARE_ACCESS } from "./029-scoped-share-access";
 import { OTP_RATE_RESERVATIONS } from "./030-otp-rate-reservations";
 import { REMOVE_GUEST_PAYLOAD } from "./031-remove-guest-payload";
 import { SHARE_DISABLED_AT } from "./032-share-disabled-at";
+import { USER_AVATAR } from "./033-user-avatar";
 
 // 按版本全序执行，不能为主题分组而重排。API 令牌终态见 v26，
 // 分享来源隔离见 v29，OTP 预留状态见 v30；新增迁移保持单一变更主题。
@@ -78,6 +79,7 @@ const MIGRATIONS: Migration[] = [
   OTP_RATE_RESERVATIONS,
   REMOVE_GUEST_PAYLOAD,
   SHARE_DISABLED_AT,
+  USER_AVATAR,
 ];
 
 // 迁移列表必须在模块加载时保持严格递增：版本重复或乱序会让已发布的

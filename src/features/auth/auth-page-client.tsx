@@ -14,7 +14,7 @@ import {
 } from "@/features/auth/auth-flow";
 import { PASSWORD_RULE_TEXT } from "@/features/auth/password-policy";
 import { inviteCodeFromFragment } from "@/features/auth/invite-link";
-import { OtpCodeInput } from "@/features/auth/otp-code-input";
+import { OtpSendField } from "@/features/auth/otp-send-field";
 import { Modal } from "@/shared/ui/modal/modal";
 import {
   IconEye,
@@ -524,33 +524,23 @@ export function AuthPageClient({
                     {email}
                   </span>
                 </p>
-                <div className="mt-4 flex items-center gap-2.5">
-                  <OtpCodeInput
-                    ref={otpRef}
-                    value={otpCode}
-                    onValueChange={(value) => {
-                      setOtpCode(value);
-                      setError("");
-                    }}
-                    onComplete={(value) => void verifyOtp(value)}
-                    aria-label="验证码"
-                    placeholder="输入验证码"
-                    disabled={loading}
-                    className="otp-input"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void sendOtp()}
-                    disabled={cooldown > 0 || loading}
-                    className="btn-primary otp-send"
-                  >
-                    {loading
-                      ? "发送中…"
-                      : cooldown > 0
-                        ? `${cooldown}s 后重发`
-                        : "重新获取"}
-                  </button>
-                </div>
+                <OtpSendField
+                  ref={otpRef}
+                  value={otpCode}
+                  onValueChange={(value) => {
+                    setOtpCode(value);
+                    setError("");
+                  }}
+                  onComplete={(value) => void verifyOtp(value)}
+                  onSend={() => void sendOtp()}
+                  sending={loading}
+                  cooldown={cooldown}
+                  sent
+                  disabled={loading}
+                  invalid={Boolean(error)}
+                  ariaLabel="验证码"
+                  className="mt-4"
+                />
                 <p className="mt-2 type-caption text-[var(--text-secondary)]">
                   验证码 6 位数字，输入后自动验证，5 分钟内有效
                 </p>

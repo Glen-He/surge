@@ -1,19 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { CardHead } from "@/shared/ui/card-head";
-import { IconSliders } from "@/shared/ui/icons";
 import { ToggleSwitch } from "@/shared/ui/toggle-switch";
 import type { RegistrationPolicy } from "@/features/auth/registration-policy";
 
 type PendingSetting = "enabled" | "inviteRequired";
 
-const ICON_POLICY = <IconSliders className="h-[19px] w-[19px]" />;
-
 export function AdminConsole({
   initialPolicy,
+  title = "系统管理",
 }: {
   initialPolicy: RegistrationPolicy;
+  title?: string;
 }) {
   const [policy, setPolicy] = useState(initialPolicy);
   const [pendingSetting, setPendingSetting] =
@@ -50,55 +48,58 @@ export function AdminConsole({
   }
 
   return (
-    <section className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface)] px-[22px] py-6 shadow-[var(--shadow-card)] md:px-[30px]">
-      <CardHead icon={ICON_POLICY} title="注册策略" />
-      <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="flex min-h-[74px] items-center justify-between gap-5 rounded-[var(--radius-md)] bg-[var(--surface-sunken)] px-5 py-4">
-          <div>
-            <p className="type-label">允许用户注册</p>
-            <p className="mt-1 type-caption text-[var(--text-secondary)]">
-              关闭后已有用户仍可正常登录
-            </p>
+    <section>
+      <h2 className="settings-group-title">{title}</h2>
+      <div className="settings-card">
+        <div className="settings-row">
+          <div className="settings-row-copy">
+            <h3 className="settings-row-title">允许用户注册</h3>
+            <p className="settings-row-desc">关闭后已有用户仍可正常登录</p>
           </div>
-          <ToggleSwitch
-            label="允许用户注册"
-            checked={policy.enabled}
-            disabled={busy}
-            pending={pendingSetting === "enabled"}
-            muted={pendingSetting === "enabled"}
-            onChange={(enabled) =>
-              void savePolicy("enabled", {
-                enabled,
-                inviteRequired: enabled && policy.inviteRequired,
-              })
-            }
-          />
+          <div className="settings-row-control">
+            <ToggleSwitch
+              label="允许用户注册"
+              checked={policy.enabled}
+              disabled={busy}
+              pending={pendingSetting === "enabled"}
+              muted={pendingSetting === "enabled"}
+              onChange={(enabled) =>
+                void savePolicy("enabled", {
+                  enabled,
+                  inviteRequired: enabled && policy.inviteRequired,
+                })
+              }
+            />
+          </div>
         </div>
-        <div className="flex min-h-[74px] items-center justify-between gap-5 rounded-[var(--radius-md)] bg-[var(--surface-sunken)] px-5 py-4">
-          <div>
-            <p className="type-label">仅限邀请码注册</p>
-            <p className="mt-1 type-caption text-[var(--text-secondary)]">
-              关闭后邀请码仍可选填并记录归因
-            </p>
+
+        <div className="settings-row">
+          <div className="settings-row-copy">
+            <h3 className="settings-row-title">仅限邀请码注册</h3>
+            <p className="settings-row-desc">关闭后邀请码仍可选填并记录归因</p>
           </div>
-          <ToggleSwitch
-            label="仅限邀请码注册"
-            checked={policy.inviteRequired}
-            disabled={busy || !policy.enabled}
-            pending={pendingSetting === "inviteRequired"}
-            muted={pendingSetting === "inviteRequired" || !policy.enabled}
-            onChange={(inviteRequired) =>
-              void savePolicy("inviteRequired", {
-                enabled: policy.enabled,
-                inviteRequired,
-              })
-            }
-          />
+          <div className="settings-row-control">
+            <ToggleSwitch
+              label="仅限邀请码注册"
+              checked={policy.inviteRequired}
+              disabled={busy || !policy.enabled}
+              pending={pendingSetting === "inviteRequired"}
+              muted={pendingSetting === "inviteRequired" || !policy.enabled}
+              onChange={(inviteRequired) =>
+                void savePolicy("inviteRequired", {
+                  enabled: policy.enabled,
+                  inviteRequired,
+                })
+              }
+            />
+          </div>
         </div>
       </div>
-      <p className="mt-3 min-h-[20px] type-caption text-[var(--danger-text)]">
-        {error}
-      </p>
+      {error && (
+        <p role="alert" className="mt-2 pl-1 type-caption text-[var(--danger-text)]">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

@@ -6,7 +6,7 @@ import { IconCheck, IconChevronLeft, IconMail } from "@/shared/ui/icons";
 import { StepIndicator } from "@/features/account/ui/step-indicator";
 import { showGuestOtpFromResponse } from "@/features/auth/guest/guest-otp-store";
 import { applyOtpRetry, useOtpCooldown } from "@/features/auth/use-otp-cooldown";
-import { OtpCodeInput } from "@/features/auth/otp-code-input";
+import { OtpSendField } from "@/features/auth/otp-send-field";
 import { isOtpCode } from "@/features/auth/otp-code";
 
 // 状态机：UI 完全由 step 决定
@@ -52,6 +52,7 @@ function EmailChangeDialog({
 
   // Step1 当前邮箱验证码
   const [oldOtp, setOldOtp] = useState("");
+  const [oldSent, setOldSent] = useState(false);
   const [oldSending, setOldSending] = useState(false);
   const [oldCooldown, setOldCooldown] = useOtpCooldown();
   // 每日上限：按钮静态禁用"明日再试"，不跑秒级倒计时
@@ -97,6 +98,7 @@ function EmailChangeDialog({
         return;
       }
       applyOtpRetry(data, setOldDailyLimit, setOldCooldown, 60);
+      setOldSent(true);
       // 游客模式：响应体直接携带验证码，立即显示（事件驱动，无轮询）
       showGuestOtpFromResponse(data);
       oldOtpRef.current?.focus({ preventScroll: true });
@@ -220,6 +222,7 @@ function EmailChangeDialog({
       title="修改登录邮箱"
       busy={busy}
       dirty={dirty}
+      lockHeight
       bodyClassName="security-modal-body-step"
     >
       {step === "verify-current" && (
@@ -239,36 +242,25 @@ function EmailChangeDialog({
               </span>
             </div>
 
-            {/* 单行：验证码输入 + 获取验证码，输满 6 位自动验证 */}
-            <div className="mt-4 flex items-center gap-2.5">
-              <OtpCodeInput
-                ref={oldOtpRef}
-                value={oldOtp}
-                onValueChange={(value) => {
-                  setOldOtp(value);
-                  setMsg(null);
-                }}
-                onComplete={(value) => void verifyOldOtp(value)}
-                placeholder="输入验证码"
-                disabled={loading}
-                aria-label="当前邮箱验证码"
-                className="otp-input"
-              />
-              <button
-                type="button"
-                onClick={sendOldOtp}
-                disabled={oldSending || oldCooldown > 0 || oldDailyLimit || loading}
-                className="btn-primary otp-send"
-              >
-                {oldSending
-                  ? "发送中…"
-                  : oldDailyLimit
-                    ? "明日再试"
-                    : oldCooldown > 0
-                      ? `${oldCooldown}s 后重发`
-                      : "获取验证码"}
-              </button>
-            </div>
+            {/* 单框内嵌发送：输入满 6 位自动验证 */}
+            <OtpSendField
+              ref={oldOtpRef}
+              value={oldOtp}
+              onValueChange={(value) => {
+                setOldOtp(value);
+                setMsg(null);
+              }}
+              onComplete={(value) => void verifyOldOtp(value)}
+              onSend={() => void sendOldOtp()}
+              sending={oldSending}
+              cooldown={oldCooldown}
+              dailyLimit={oldDailyLimit}
+              sent={oldSent}
+              disabled={loading}
+              invalid={Boolean(msg && !msg.ok)}
+              ariaLabel="当前邮箱验证码"
+              className="mt-4"
+            />
             <p className="mt-2 type-caption text-[var(--text-secondary)]">
               验证码 6 位数字，输入后自动验证，5 分钟内有效
             </p>
@@ -306,36 +298,25 @@ function EmailChangeDialog({
             />
             <p className="field-error">{newEmailError}</p>
 
-            {/* 单行：验证码输入 + 获取验证码，输满 6 位自动完成 */}
-            <div className="mt-4 flex items-center gap-2.5">
-              <OtpCodeInput
-                ref={newOtpRef}
-                value={newOtp}
-                onValueChange={(value) => {
-                  setNewOtp(value);
-                  setMsg(null);
-                }}
-                onComplete={(value) => void completeEmailChange(value)}
-                placeholder="输入验证码"
-                disabled={loading}
-                aria-label="新邮箱验证码"
-                className="otp-input"
-              />
-              <button
-                type="button"
-                onClick={sendNewOtp}
-                disabled={newSending || newCooldown > 0 || newDailyLimit || loading}
-                className="btn-primary otp-send"
-              >
-                {newSending
-                  ? "发送中…"
-                  : newDailyLimit
-                    ? "明日再试"
-                    : newCooldown > 0
-                      ? `${newCooldown}s 后重发`
-                      : "获取验证码"}
-              </button>
-            </div>
+            {/* 单框内嵌发送：输入满 6 位自动完成 */}
+            <OtpSendField
+              ref={newOtpRef}
+              value={newOtp}
+              onValueChange={(value) => {
+                setNewOtp(value);
+                setMsg(null);
+              }}
+              onComplete={(value) => void completeEmailChange(value)}
+              onSend={() => void sendNewOtp()}
+              sending={newSending}
+              cooldown={newCooldown}
+              dailyLimit={newDailyLimit}
+              sent={newSent}
+              disabled={loading}
+              invalid={Boolean(msg && !msg.ok)}
+              ariaLabel="新邮箱验证码"
+              className="mt-4"
+            />
             <p className="mt-2 type-caption text-[var(--text-secondary)]">
               验证码 6 位数字，输入后自动验证，5 分钟内有效
             </p>

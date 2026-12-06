@@ -98,8 +98,7 @@ export function SharePasswordGate({
           type="button"
           onClick={() => void submit()}
           disabled={loading || !password}
-          className="btn-primary mt-4 w-full"
-          style={{ height: 44 }}
+          className="btn-primary btn-lg mt-4 w-full"
         >
           {loading ? "验证中…" : config.action}
         </button>

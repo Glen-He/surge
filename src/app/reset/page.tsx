@@ -130,8 +130,7 @@ function ResetPasswordForm() {
           <button
             type="submit"
             disabled={loading}
-            className="btn-primary w-full"
-            style={{ height: 44 }}
+            className="btn-primary btn-lg w-full"
           >
             {loading ? "提交中…" : "重置密码"}
           </button>

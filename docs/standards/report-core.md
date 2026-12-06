@@ -11,7 +11,8 @@
   .page, .wrap { width: 1280px; margin: 0 auto; padding: 26px 0 72px; }
   .card { width: 1280px; padding: 50px; margin: 0 0 26px; border: 0; border-radius: 24px; background: #fff; box-shadow: none; }
   ```
-  页面背景 `#f5f5f7`，卡片宽 `1280px`（页面容器零左右 padding，内容区 `1180px`）。**每张卡片四边内留白均为 `50px`**，末项元素不得再叠加底部 margin、空状态占位或空导航。窄于 `1280px` 允许页面横向滚动，不得压缩卡片。
+  页面背景 `#f5f5f7`，卡片宽 `1280px`（页面容器零左右 padding，内容区 `1180px`）。**每张卡片四边内留白均为 `50px`**，末项元素不得再叠加底部 margin、空状态占位或空导航。窄于 `1280px` 时在页面层横向平移，卡片保持固定宽度。
+- **[MUST] 窄屏保持完整布局**。视口声明使用 `width=device-width, initial-scale=1`。手机上通过左右滑动阅读完整的 `1280px` 版面，正文、表格、图表和 3D 侧栏沿用桌面布局。
 - **[MUST] 卡片正文不设子滚动条**：卡片内正文、表格、侧栏与折叠区随页面整体滚动，不设独立滚动容器（`render-report-doc.ts` 与共享样式已统一隐藏原生滚动条）；独立弹层与下拉菜单按视口定位。
 - **[MUST] HTML `<title>` 与平台项目标题字面一致**：以上传登记标题为准，改一处同步另一处；正文不重复平台大标题、Logo 或平台导航。
 - **[SHOULD] 内容间距基准**（以浏览器实际元素边界计，同一处间距只由一个层级设置，避免叠加）：
@@ -35,7 +36,7 @@
 
 - **[MUST] 表格规范**：外框 `1px solid var(--line)` + `12px` 圆角 + `overflow: clip` 保证四角连续；默认 `table-layout: fixed`；单元格顶部对齐、最后一行去底边；行悬停仅变 `--soft` 底色无位移。分组表仅合并共享身份单元格（标记 `data-grouped-rows`，每组一个 `tbody`，身份格浅灰蓝 `#f8fafc` 垂直居中，悬停不改变身份格底色）。
 - **[MUST] 图表规范**：交互图使用平台 ECharts（从 `reports/_shared/platform-manifest.json` 的 `echarts` 条目获取文件名并引用 `/platform/<fileName>`，不打进汇报包，不用外站 CDN）；初始化默认关闭入场动画；tooltip 白底浅边 `9px` 圆角、数值 `400` 字重；柱图 `axisPointer` 极淡底 `rgba(96,124,170,.025)`；数据/库加载失败须展示明确错误态；容器尺寸变化或折叠展开后调用 `resize()`。
-- **[SHOULD] 图表尺寸与图例**：普通图默认高 `340px`，高密度/大样本图按信息量增高；图例默认右上与绘图区右缘齐平（`10×10px` 圆角标记），不遮挡数据与轴标题。
+- **[SHOULD] 图表尺寸与图例**：普通图默认高 `350px`，高密度/大样本图按信息量增高；图例默认右上与绘图区右缘齐平（`10×10px` 圆角标记），不遮挡数据与轴标题。
 - **[SHOULD] 卡片组合与折叠区**：同行小卡用 CSS Grid 等宽等高（圆角 `16px`、内边距 `20px`），并排卡底部文献用 `margin-top: auto` 贴底对齐；详尽原始表与逐模型参数放本页折叠区默认收起，折叠摘要使用共享圆形加/减号控件。
 
 ---
@@ -54,3 +55,4 @@
 - **[MUST] 离线沙箱与相对路径**：包内资源一律相对路径；禁止依赖 Cookie、`localStorage`、`IndexedDB`、ServiceWorker、主站 API、外部 CDN 或外站 iframe；交互状态仅存内存与 DOM。
 - **[MUST] 脚本洁净**：业务脚本封装为 IIFE，不污染全局、不运行时修改 `document.title`；禁用 `document.write`，错误不得静默吞掉；大图、模型与大数据集放独立文件不内联 base64；3Dmol 等重库通过 `IntersectionObserver`（~400px 提前量）按需加载。
 - **[MUST] 交互与交付验收**：修改后须通过真实 HTTP 预览验收——核对 `1280px` / `50px` 留白、表格与图表数值字重、全部互动控件（跳转/筛选/折叠/下载/来源弹窗/3D）零控制台错误、科学数据与相对路径完整。
+- **[MUST] 打包交付**。汇报改动完成后重建并校验该份汇报的 `report.zip`。工作区同步和线上发布按[汇报发布规范](./report-publishing.md)执行。

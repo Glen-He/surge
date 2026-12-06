@@ -2,23 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CardHead } from "@/shared/ui/card-head";
 import { CopyIconButton } from "@/shared/ui/copy-feedback-button";
-import { IconEye, IconEyeOff, IconInfo, IconKey } from "@/shared/ui/icons";
+import { IconEye, IconEyeOff } from "@/shared/ui/icons";
 import { Modal } from "@/shared/ui/modal/modal";
 import type { ApiTokenInfo } from "@/features/account/api-tokens";
 
-// API 令牌卡：单令牌密钥面板
-// 无令牌 → 引导创建；有令牌 → 打码显示 + 眼睛切换 + 复制图标 + 更换 + 撤销
-// 使用方法在 /account/api-usage（信息按钮跳转）
-// 卡片高度与其他账号卡严格一致（280px）：内容区 max-h 83px
-// 令牌由账号页在服务端取好传入，首屏直接渲染，不出现"加载中→跳变"
-
-const ICON_KEY = <IconKey className="h-[19px] w-[19px]" />;
-const ICON_INFO = <IconInfo className="h-[15px] w-[15px]" />;
-const ICON_EYE = <IconEye className="h-[15px] w-[15px]" />;
-const ICON_EYE_OFF = <IconEyeOff className="h-[15px] w-[15px]" />;
-
+// API 令牌设置行 + 管理弹窗：列表层直接提供掩码摘要与一键复制，
+// 完整查看、更换、撤销与使用说明在自适应高度弹窗内完成。
 export function ApiTokensCard({
   isGuest,
   initialToken,
@@ -29,10 +19,10 @@ export function ApiTokensCard({
   initialError?: string;
 }) {
   const [token, setToken] = useState<ApiTokenInfo | null>(initialToken);
+  const [open, setOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
-  // 常驻错误槽：报错出现/消失零位移
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
 
   async function mutate(method: "POST" | "PATCH") {
@@ -63,18 +53,16 @@ export function ApiTokensCard({
     if (busy || !token) return;
     setBusy(true);
     setError("");
-    // 乐观清除
     const prev = token;
-    setToken(null);
-    setRevealed(false);
     try {
       const res = await fetch("/api/account/tokens", { method: "DELETE" });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        setToken(prev); // 回滚
         setError(data?.error ?? "撤销失败，请重试");
         return;
       }
+      setToken(null);
+      setRevealed(false);
       setConfirmRevoke(false);
     } catch {
       setToken(prev);
@@ -84,134 +72,198 @@ export function ApiTokensCard({
     }
   }
 
-  const masked = "sgk_" + "•".repeat(32);
+  function closeModal() {
+    if (busy) return;
+    setOpen(false);
+    setConfirmRevoke(false);
+    setRevealed(false);
+    setError(initialError);
+  }
+
+  const shortMask = "sgk_••••••••";
+  const modalMask = "sgk_" + "•".repeat(20);
 
   return (
-    <section className="account-card">
-      <CardHead
-        icon={ICON_KEY}
-        title="API 令牌"
-        extra={
-          !isGuest ? (
-            <Link
-              href="/account/api-usage"
-              aria-label="API 使用说明"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--icon-muted)] transition-colors hover:bg-[var(--control-bg)] hover:text-[var(--accent)]"
-            >
-              {ICON_INFO}
-            </Link>
-          ) : undefined
-        }
-      />
-      <div className="card-main shifted">
-        {isGuest ? (
-          <p className="type-body text-[var(--text-secondary)]">
-            游客模式不支持 API 令牌，注册正式账号后可用
-          </p>
-        ) : token ? (
-          <div>
-            <div className="account-value-row flex items-center gap-1">
-              <code className="min-w-0 flex-1 truncate font-mono type-code text-[var(--text-primary)]">
-                {token.token ? (revealed ? token.token : masked) : "令牌不可读取"}
-              </code>
-              {token.token && (
-                <>
-                  <button
-                    type="button"
-                    aria-label={revealed ? "隐藏令牌" : "显示令牌"}
-                    onClick={() => setRevealed((v) => !v)}
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--icon-muted)] transition-colors hover:bg-[var(--control-bg)] hover:text-[var(--accent)]"
-                  >
-                    {revealed ? ICON_EYE_OFF : ICON_EYE}
-                  </button>
+    <>
+      <div className="settings-row">
+        <div className="settings-row-copy">
+          <h3 className="settings-row-title">API 令牌</h3>
+          <div className="settings-row-desc">
+            {token ? (
+              <>
+                <code className="truncate font-mono">
+                  {token.token ? shortMask : "状态异常"}
+                </code>
+                {token.token && (
                   <CopyIconButton
                     key={token.token}
+                    inline
+                    className="-my-0.5"
                     text={token.token}
-                    label="复制令牌"
+                    label="复制 API 令牌"
                     copiedLabel="令牌已复制"
-                    onCopyError={() => setError("复制失败，请稍后重试")}
                   />
-                </>
-              )}
-            </div>
-            <p className="account-detail type-caption text-[var(--text-secondary)]">
-              {token.token
-                ? "更换或撤销后旧值立即失效"
-                : "更换后会生成新的可查看令牌"}
-            </p>
+                )}
+              </>
+            ) : (
+              <span>未创建</span>
+            )}
           </div>
-        ) : (
-          <p className="type-body text-[var(--text-secondary)]">
-            还没有令牌，创建后可在代码中直接上传汇报
-          </p>
-        )}
-      </div>
-      <div className="card-action-wrap">
-        {/* 常驻错误槽固定在操作区上方，避免被内容区裁切且报错出现/消失零位移 */}
-        <p className="mt-2 min-h-[var(--line-height-caption)] text-right type-caption text-[var(--danger-text)]">
-          {error || null}
-        </p>
-        <div className="card-action gap-6">
-          {token ? (
-            <>
-              <button
-                type="button"
-                onClick={() => void mutate("PATCH")}
-                disabled={busy}
-                className="btn-action disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]"
-              >
-                {busy ? "处理中…" : "更换"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmRevoke(true)}
-                disabled={busy}
-                className="btn-action-danger disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]"
-              >
-                撤销
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              disabled={isGuest || busy}
-              onClick={() => void mutate("POST")}
-              className="btn-action disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]"
-            >
-              {busy ? "创建中…" : "新建令牌"}
-            </button>
-          )}
+        </div>
+        <div className="settings-row-control">
+          <button
+            type="button"
+            disabled={isGuest}
+            onClick={() => {
+              setConfirmRevoke(false);
+              setOpen(true);
+            }}
+            className="btn-pill"
+          >
+            {token ? "管理" : "创建"}
+          </button>
         </div>
       </div>
 
       <Modal
-        open={confirmRevoke}
-        onClose={() => setConfirmRevoke(false)}
-        title="撤销 API 令牌？"
+        open={open}
+        onClose={closeModal}
+        title={confirmRevoke ? "撤销 API 令牌？" : "API 令牌"}
         busy={busy}
       >
-        <p className="type-body text-[var(--text-secondary)]">
-          撤销后当前令牌立即失效，使用该令牌的上传脚本将无法继续认证。之后可随时重新创建新令牌。
-        </p>
-        <div className="modal-actions">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setConfirmRevoke(false)}
-            className="btn-secondary"
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void handleRevoke()}
-            className="btn-danger"
-          >
-            {busy ? "撤销中…" : "确认撤销"}
-          </button>
-        </div>
+        {confirmRevoke ? (
+          <div className="animate-step">
+            <p className="type-body text-[var(--text-secondary)]">
+              撤销后当前令牌立即失效，使用该令牌的上传脚本将无法继续认证。之后可随时重新创建。
+            </p>
+            <p
+              role="alert"
+              className="mt-2 min-h-[var(--line-height-caption)] type-caption text-[var(--danger-text)]"
+            >
+              {error || null}
+            </p>
+            <div className="modal-actions">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setConfirmRevoke(false);
+                  setError("");
+                }}
+                className="btn-secondary"
+              >
+                返回
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleRevoke()}
+                className="btn-danger"
+              >
+                {busy ? "撤销中…" : "确认撤销"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="animate-step">
+            {token ? (
+              <>
+                <div className="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--surface-sunken)] px-4 py-3.5">
+                  <code className="min-w-0 flex-1 truncate font-mono type-code text-[var(--text-primary)]">
+                    {token.token
+                      ? revealed
+                        ? token.token
+                        : modalMask
+                      : "令牌不可读取"}
+                  </code>
+                  {token.token && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={revealed ? "隐藏令牌" : "显示令牌"}
+                        onClick={() => setRevealed((v) => !v)}
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--icon-muted)] transition-colors hover:bg-[var(--control-bg)] hover:text-[var(--accent)]"
+                      >
+                        {revealed ? (
+                          <IconEyeOff className="h-[15px] w-[15px]" />
+                        ) : (
+                          <IconEye className="h-[15px] w-[15px]" />
+                        )}
+                      </button>
+                      <CopyIconButton
+                        key={token.token}
+                        inline
+                        text={token.token}
+                        label="复制令牌"
+                        copiedLabel="令牌已复制"
+                        onCopyError={() => setError("复制失败，请稍后重试")}
+                      />
+                    </>
+                  )}
+                </div>
+                <p className="mt-3 type-caption text-[var(--text-secondary)]">
+                  更换或撤销后旧令牌立即失效。
+                </p>
+              </>
+            ) : (
+              <p className="type-body text-[var(--text-secondary)]">
+                尚未创建 API 令牌。创建后可在命令行或脚本中直接上传与更新汇报。
+              </p>
+            )}
+
+            <p
+              role="alert"
+              className="mt-2 min-h-[var(--line-height-caption)] type-caption text-[var(--danger-text)]"
+            >
+              {error || null}
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                href="/account/api-usage"
+                className="btn-action"
+                onClick={closeModal}
+              >
+                API 使用说明
+              </Link>
+              <div className="flex items-center gap-2.5">
+                {token ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setError("");
+                        setConfirmRevoke(true);
+                      }}
+                      className="btn-danger-soft"
+                    >
+                      撤销
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void mutate("PATCH")}
+                      className="btn-primary"
+                    >
+                      {busy ? "处理中…" : "更换令牌"}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isGuest || busy}
+                    onClick={() => void mutate("POST")}
+                    className="btn-primary"
+                  >
+                    {busy ? "创建中…" : "新建令牌"}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </Modal>
-    </section>
+    </>
   );
 }

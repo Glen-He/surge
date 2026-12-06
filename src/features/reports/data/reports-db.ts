@@ -1,6 +1,31 @@
 import { db, withStorageLocks } from "@/infrastructure/database/client";
+import { MAX_USER_TOTAL_BYTES } from "@/features/reports/storage/storage-limits";
 
 import type { DisplayMode } from "@/features/reports/display-mode";
+
+export type UserStorageSummary = {
+  reportCount: number;
+  usedBytes: number;
+  maxBytes: number;
+};
+
+/** 统计当前用户已发布汇报数量与已用存储字节数。 */
+export async function getUserStorageSummary(
+  userId: string,
+): Promise<UserStorageSummary> {
+  const result = await db.query<{ count: string; used_bytes: string }>(
+    `SELECT COUNT(*)::text AS count, COALESCE(SUM(size_bytes), 0)::text AS used_bytes
+     FROM reports
+     WHERE user_id = $1`,
+    [userId],
+  );
+  const row = result.rows[0];
+  return {
+    reportCount: Number(row?.count ?? 0),
+    usedBytes: Number(row?.used_bytes ?? 0),
+    maxBytes: MAX_USER_TOTAL_BYTES,
+  };
+}
 
 export type DbReport = {
   display_mode: DisplayMode;

@@ -22,7 +22,7 @@ export default async function AdminPage() {
           }
         />
 
-        <AdminConsole initialPolicy={policy} />
+        <AdminConsole initialPolicy={policy} title="注册策略" />
       </div>
     </main>
   );

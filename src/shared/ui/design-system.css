@@ -48,7 +48,7 @@
   --surface: #ffffff;
   --surface-sunken: #f9f9fb;
   --control-bg: #f2f2f7;
-  --control-hover: #e8e8ed;
+  --control-hover: #e5e5ea;
   --control-off: #d1d1d6;
 
   /* 信息文字只用主色或辅助色；浅灰仅用于图标与不可用内容。 */
@@ -71,6 +71,7 @@
      （均满足 AA 小字），供链接、按钮文字与行内蓝色文字统一使用。 */
   --accent-text: #0866d8;
   --accent-soft: #eef6ff;
+  --accent-soft-hover: #dfeeff;
   --accent-border: rgba(0, 113, 227, 0.3);
 
   /* 状态色：实色用于图标和填充，深色用于文字，浅色用于背景。 */
@@ -85,13 +86,11 @@
   --danger: #ff3b30;
   /* 朱红系：填充红与其悬停色偏向暖橙红，与项目分类标签的砖红 #B91C1C 拉开距离 */
   --danger-hover: #e3321f;
-  /* 文字红取更暖、饱和度更高的一档（白底 4.87:1，满足 AA 小字）；
-     旧值 #dc2626 与标签砖红 #B91C1C 色相、明度都太近，观感像同一个红。 */
-  --danger-text: #d92b1a;
-  --danger-soft: #fff0ef;
-  /* 浅红底胶囊（撤销等）的悬停色：比 --danger-soft 深一档，
-     与 --control-bg → --control-hover 的递进幅度一致，避免悬停无反馈。 */
-  --danger-soft-hover: #f7e2e0;
+  /* 文字红（白底 5.64:1、浅红底 #fde8e6 上 4.80:1，均满足 AA 小字），
+     使无边框柔和危险胶囊既有清晰轮廓又保留足够文字对比度。 */
+  --danger-text: #c92214;
+  --danger-soft: #fde8e6;
+  --danger-soft-hover: #fbdad7;
   --danger-border: rgba(255, 59, 48, 0.35);
 
   /* 交互禁用态统一透明度（描边/行内/图标/下拉）；实心按钮改用实色浅灰底。 */
@@ -290,18 +289,18 @@ textarea:is(:autofill, :-webkit-autofill) {
   cursor: not-allowed;
 }
 
-/* ============ 按钮 ============ */
-/* 规则：全部胶囊形；悬停使用对应的交互色，不靠透明叠色制造额外色阶；成对按钮视觉等大 */
-/* 光学修正：实心（深色）按钮比带边框（浅色）按钮四周各小 1px —— 高 42 vs 44、宽 -2px，对齐边框内芯 */
-/* 主操作按钮：胶囊、实心蓝 */
+/* ============ 按钮（白底零边框、灰画布白底轻描边；四档 40 / 36 / 32 / 28px） ============ */
+/* 规则：全部 999px 胶囊；白底表面严禁线条边框，统一使用无边框色块填充；
+   灰画布（#f5f5f7）上的中性导航与取消按钮使用白底轻描边保持通透与边缘清晰。 */
+/* M 档标准主操作（弹窗底栏 / 区块主按钮）：实心蓝 36px；页面级加 .btn-lg 升至 40px */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 42px;
-  padding: 0 20px;
-  min-width: 104px;
+  height: 36px;
+  padding: 0 18px;
+  min-width: 84px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--text-on-fill);
@@ -325,29 +324,29 @@ textarea:is(:autofill, :-webkit-autofill) {
   cursor: not-allowed;
 }
 
+/* M 档标准次操作（白底弹窗/表单取消、返回）：无边框浅灰 36px，与 .btn-primary 严格等高 */
 .btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 44px;
-  padding: 0 21px;
-  min-width: 106px;
+  height: 36px;
+  padding: 0 18px;
+  min-width: 84px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--control-bg);
   color: var(--text-primary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
-  border: 1px solid var(--border-control);
+  border: none;
   white-space: nowrap;
   transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--border-hover);
   background: var(--control-hover);
 }
 
@@ -356,14 +355,15 @@ textarea:is(:autofill, :-webkit-autofill) {
   cursor: not-allowed;
 }
 
+/* M 档标准高危确认：实心红 36px；页面级退出登录加 .btn-lg 升至 40px */
 .btn-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 42px;
-  padding: 0 20px;
-  min-width: 104px;
+  height: 36px;
+  padding: 0 18px;
+  min-width: 84px;
   border-radius: 999px;
   background: var(--danger);
   color: var(--text-on-fill);
@@ -387,34 +387,193 @@ textarea:is(:autofill, :-webkit-autofill) {
   cursor: not-allowed;
 }
 
-.btn-danger-outline {
+/* M 档柔和危险（放弃修改 / 撤销令牌）：无边框柔红 36px */
+.btn-danger-soft {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 44px;
-  padding: 0 21px;
-  min-width: 106px;
+  height: 36px;
+  padding: 0 18px;
+  min-width: 84px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--danger-soft);
   color: var(--danger-text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
-  border: 1px solid var(--danger-border);
+  border: none;
+  white-space: nowrap;
   transition:
     background-color 0.15s ease,
-    border-color 0.15s ease;
+    color 0.15s ease;
 }
 
-.btn-danger-outline:hover:not(:disabled) {
-  background: var(--danger-soft);
-  border-color: var(--danger);
+.btn-danger-soft:hover:not(:disabled) {
+  background: var(--danger-soft-hover);
 }
 
-.btn-danger-outline:disabled {
-  opacity: var(--disabled-opacity);
+.btn-danger-soft:disabled {
+  background: var(--control-bg);
+  color: var(--text-secondary);
+  opacity: 0.65;
   cursor: not-allowed;
+}
+
+/* L 档页面级修饰类（40px）：与页头 .btn-light 严格同高，用于页底操作与独立单卡主提交 */
+.btn-lg {
+  height: 40px;
+  padding: 0 20px;
+  min-width: 100px;
+}
+
+/* 行内/卡片等宽胶囊（32×96px，无边框）：用户中心、登录设备、邀请页与分享管理全站复用 */
+.btn-pill,
+.btn-pill-primary,
+.btn-pill-danger,
+.btn-pill-danger-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 96px;
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  font-size: var(--font-size-caption);
+  line-height: 1;
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn-pill {
+  background: var(--control-bg);
+  color: var(--text-primary);
+}
+
+.btn-pill:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+/* 浅色语义条（如删除冷却红底条）上的无边框白底胶囊 */
+.btn-pill-surface {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.btn-pill-surface:hover:not(:disabled) {
+  background: var(--control-bg);
+}
+
+@media (max-width: 639px) {
+  .btn-pill-mobile-fluid {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+}
+
+.btn-pill-primary {
+  background: var(--accent);
+  color: var(--text-on-fill);
+}
+
+.btn-pill-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-pill-danger {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.btn-pill-danger:hover:not(:disabled) {
+  background: var(--danger-soft-hover);
+}
+
+.btn-pill-danger-solid {
+  background: var(--danger);
+  color: var(--text-on-fill);
+}
+
+.btn-pill-danger-solid:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.btn-pill:disabled,
+.btn-pill-primary:disabled,
+.btn-pill-danger:disabled,
+.btn-pill-danger-solid:disabled {
+  background: var(--control-bg);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* 极紧凑列表项胶囊（28px，无边框）：用于分享弹窗已有列表行内操作 */
+.btn-pill-sm,
+.btn-pill-sm-accent,
+.btn-pill-sm-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  font-size: var(--font-size-caption);
+  line-height: 1;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn-pill-sm {
+  background: var(--control-bg);
+  color: var(--text-primary);
+}
+
+.btn-pill-sm:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+.btn-pill-sm-accent {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.btn-pill-sm-accent:hover:not(:disabled) {
+  background: var(--accent-soft-hover);
+}
+
+.btn-pill-sm-danger {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.btn-pill-sm-danger:hover:not(:disabled) {
+  background: var(--danger-soft-hover);
+}
+
+.btn-pill-sm:disabled,
+.btn-pill-sm-accent:disabled,
+.btn-pill-sm-danger:disabled {
+  background: var(--control-bg);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 /* 轻量文字 Action（主页卡片里的「修改邮箱 / 修改密码」），悬停柔和浮现浅底 */
@@ -477,7 +636,7 @@ textarea:is(:autofill, :-webkit-autofill) {
   box-shadow: var(--shadow-card);
 }
 
-/* 浅色胶囊按钮（返回 / 用户中心）：hover 变深而不是变浅 */
+/* 灰画布页头导航胶囊（返回 / 用户中心 / 分享管理 / 制作指南）：纯白底 + 轻描边，悬停加深 */
 .btn-light {
   display: inline-flex;
   align-items: center;
@@ -496,13 +655,12 @@ textarea:is(:autofill, :-webkit-autofill) {
     color 0.15s ease;
 }
 
-/* 白色系按钮 hover 统一使用 --control-hover（与 .rpt-sys-back、分享小胶囊同值） */
 .btn-light:hover {
   background: var(--control-hover);
   color: var(--text-primary);
 }
 
-/* Modal 底部操作行：右对齐、次按钮 + 主按钮，不再使用两个 50% 巨型按钮 */
+/* Modal 底部操作行：右对齐、次按钮 + 主按钮（统一 M 档 36px） */
 .modal-actions {
   margin-top: 24px;
   display: flex;
@@ -510,8 +668,7 @@ textarea:is(:autofill, :-webkit-autofill) {
   gap: 10px;
 }
 
-/* 成对等宽由按钮类自身的 min-width 保证（实心 104 / 描边 106，光学补偿 2px）；
-   固定 width 钉死的旧方案已移除，长文案（如「发送验证码」）不再被压缩 */
+/* 成对等宽由按钮类自身的 min-width 保证，长文案不压缩。 */
 @media (max-width: 420px) {
   .modal-actions {
     flex-direction: column-reverse;

@@ -408,17 +408,13 @@ function ShareDialog({
                             label="复制链接"
                             disabled={board.disabled}
                             onCopyError={() => setBoardError("复制失败，请重试")}
-                            className="inline-flex h-[28px] min-w-[78px] items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-[var(--disabled-opacity)]"
+                            className="btn-pill-sm"
                           />
                           <button
                             type="button"
                             onClick={() => toggleBoard(board)}
                             disabled={board.disabled || changingBoardId === board.id}
-                            className={`inline-flex h-[28px] min-w-[78px] items-center justify-center rounded-full border type-control-sm transition-colors disabled:opacity-[var(--disabled-opacity)] ${
-                              board.included
-                                ? "border-[var(--danger-border)] text-[var(--danger-text)] hover:bg-[var(--danger-soft)]"
-                                : "border-[var(--accent-border)] text-[var(--accent-text)] hover:bg-[var(--accent-soft)]"
-                            }`}
+                            className={board.included ? "btn-pill-sm-danger" : "btn-pill-sm-accent"}
                           >
                             {changingBoardId === board.id
                               ? "更新中…"
@@ -525,7 +521,7 @@ function ShareDialog({
                         type="button"
                         onClick={() => rotate(s.id)}
                         disabled={!active || !!rotatingId || !!revokingId}
-                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-[var(--disabled-opacity)]"
+                        className="btn-pill-sm"
                       >
                         {rotatingId === s.id ? "更换中…" : "更换链接"}
                       </button>
@@ -539,13 +535,13 @@ function ShareDialog({
                         label="复制链接"
                         disabled={!active}
                         onCopyError={() => setError("复制失败，请重试")}
-                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--border-control)] type-control-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--control-hover)] disabled:opacity-[var(--disabled-opacity)]"
+                        className="btn-pill-sm"
                       />
                       <button
                         type="button"
                         onClick={() => revoke(s.id)}
                         disabled={!!revokingId || !!rotatingId}
-                        className="inline-flex h-[28px] w-[78px] shrink-0 items-center justify-center rounded-full border border-[var(--danger-border)] type-control-sm text-[var(--danger-text)] transition-colors hover:bg-[var(--danger-soft)] disabled:opacity-[var(--disabled-opacity)]"
+                        className="btn-pill-sm-danger"
                       >
                         {revokingId === s.id ? "撤销中…" : "撤销"}
                       </button>

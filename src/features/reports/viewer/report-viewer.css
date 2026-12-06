@@ -30,11 +30,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  /* 1280px 居中，标题/返回按钮直接对齐 1280 内容线——报告卡片铺满 1280、
-     页面容器不设水平 padding（规范见制作指南），系统头必须同口径零水平内边距，
-     才能与正文卡片左右缘像素级对齐。
-     上限 1280 而非固定：窗口 ≥1280 时行为不变；窄窗口时收缩到窗口宽，
-     避免外层出现横向滚动（报告正文的横向平移由 iframe 内部完成） */
+  /* 顶栏与汇报正文对齐，横向平移由 iframe 内的报告文档处理。 */
   width: 100%;
   min-width: 0;
   max-width: 1280px;
@@ -59,7 +55,7 @@
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
-/* 与 .btn-light 同款视觉（页级导航胶囊）：字号/字重必须显式设置，
+/* 与 .btn-light 同款视觉（灰画布白底轻描边页级导航胶囊）：字号/字重必须显式设置，
    按钮元素不继承页面字号，缺失时落回浏览器默认 13.33px */
 .rpt-sys-head .rpt-sys-back {
   display: inline-flex;
@@ -80,8 +76,7 @@
   white-space: nowrap;
   transition:
     background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+    color 0.15s ease;
 }
 .rpt-sys-head .rpt-sys-back:hover {
   background: var(--control-hover);

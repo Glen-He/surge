@@ -29,9 +29,11 @@
 | 制作或修改 `workshop/**` 汇报壳体、科学写作、离线沙箱与脚本 | [docs/standards/report-core.md](./docs/standards/report-core.md) |
 | 修改汇报中的文献、PDB 结构、数据库、文档、说明书等来源引用与弹窗 | [docs/standards/report-sources.md](./docs/standards/report-sources.md) |
 | 修改汇报中的 3Dmol 结构视图、相机视角或 3D 交互 | [docs/standards/report-3d-viewer.md](./docs/standards/report-3d-viewer.md) |
-| 从远端同步、打包 `report.zip` 或 POST/PATCH 上传汇报 | [docs/standards/report-publishing.md](./docs/standards/report-publishing.md)，并读取本地上传台账 `workshop/upload.md` |
+| 同步汇报或打包 `report.zip` | [docs/standards/report-publishing.md](./docs/standards/report-publishing.md) |
+| 通过 POST/PATCH 发布线上汇报 | [docs/standards/report-publishing.md](./docs/standards/report-publishing.md) · Mac 本地上传台账 `workshop/upload.md` |
 | **C 带 · 工程与代码规范** | |
 | 修改 `src/**` 后端、路由、重构目录、依赖边界或注释/日志/异常/文案 | [docs/standards/architecture.md](./docs/standards/architecture.md) · [docs/standards/code-and-i18n.md](./docs/standards/code-and-i18n.md) |
+| 推送 GitHub、更新 zjpt 代码或部署 Orion | [docs/deployment.md](./docs/deployment.md) |
 
 ---
 
@@ -40,6 +42,7 @@
 ### 1. 运行与部署边界
 - **[MUST]** 云服务器是唯一长期运行环境，不把本地服务当作生产部署。本地验证迁移、构建或浏览器流程时使用隔离临时库与临时报告目录，验证结束立即清理；不得把 `workshop/` 当作运行时数据目录或随本地部署删除。
 - **[MUST]** 默认不得启动或常驻 `next dev` / `next-server`；能通过静态检查、单测或短时自动化验证完成的任务不得开服。仅确需浏览器交互验收时临时启动，自动验证完立即关闭；若需用户亲自查看，必须明确提示服务器运行中及 CPU 占用，用户确认完成后立即停止并清理临时数据。
+- **[MUST] 代码分发**。Mac 成功推送到 GitHub 后，才从 GitHub 更新 zjpt 到对应提交。Orion 生产代码只从 GitHub 拉取。
 
 ### 2. 自动化、提交与代码洁净
 - **[MUST] 禁用 GitHub 自动化**：禁止新增 `.github/workflows/*.yml`（含 CI 流水线）与 `.github/dependabot.yml`；所有 lint / typecheck / test / build 均在本地手动运行。
@@ -52,4 +55,4 @@
 
 ### 4. 平台与汇报边界
 - **[MUST] 两套体系各司其职、共有设计系统统一**：基础原子、组件、交互状态与微文案（`ui-*.md`）在平台与汇报间强制统一；页面与业务模式各守边界（`platform-patterns.md` 管平台，`report-*.md` 管汇报），不把单份汇报的定制选择写回平台规则。
-- **[MUST] 汇报同步与发布底线**：从远端同步汇报一律排除 `report.zip`，上传包必须在本地按运行文件清单重新压缩并校验 `sha256`；上传前须核对 `workshop/upload.md` 的 slug 归属（新建 POST、更新 PATCH），六字段一次填全且 `title` 与 HTML `<title>` 字面完全一致。
+- **[MUST] 汇报同步与发布底线**。Mac 修改完汇报后由 Mac 发起同步到 zjpt。zjpt 修改完留在 zjpt，用户明确要求时再由 Mac 拉取。两端只同步汇报文件，各自重建并校验 `report.zip`。Orion 的线上汇报只通过平台 API 发布，上传前核对 Mac 本地 `workshop/upload.md` 的 slug 归属（新建 POST、更新 PATCH），六字段一次填全且 `title` 与 HTML `<title>` 字面完全一致。

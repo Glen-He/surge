@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Modal } from "@/shared/ui/modal/modal";
 import { showGuestOtpFromResponse } from "@/features/auth/guest/guest-otp-store";
 import { applyOtpRetry, useOtpCooldown } from "@/features/auth/use-otp-cooldown";
-import { OtpCodeInput } from "@/features/auth/otp-code-input";
+import { OtpSendField } from "@/features/auth/otp-send-field";
 import { isOtpCode } from "@/features/auth/otp-code";
 
 // 删除账号确认弹窗：单行 验证码输入 + 获取验证码；邮箱验证 + 15 天冷却期
@@ -31,6 +31,7 @@ function DeleteAccountDialog({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
   const [cooldown, setCooldown] = useOtpCooldown();
   // 每日上限：按钮静态禁用"明日再试"，不跑秒级倒计时
@@ -52,6 +53,7 @@ function DeleteAccountDialog({
         return;
       }
       applyOtpRetry(data, setDailyLimit, setCooldown, 60);
+      setOtpSent(true);
       // 游客模式：响应体直接携带验证码，立即显示（事件驱动，无轮询）
       showGuestOtpFromResponse(data);
       otpRef.current?.focus({ preventScroll: true });
@@ -91,35 +93,24 @@ function DeleteAccountDialog({
         申请后账号进入 15 天冷却期，期间可正常登录并随时取消；冷却期结束后，账号及名下全部报告与数据将被永久删除，无法恢复。请先完成邮箱验证。
       </p>
 
-      {/* 单行：验证码输入（浅 44）+ 获取验证码（深 42，光学小 1px） */}
-      <div className="mt-4 flex items-center gap-2.5">
-        <OtpCodeInput
-          ref={otpRef}
-          value={otp}
-          onValueChange={(value) => {
-            setOtp(value);
-            setError("");
-          }}
-          placeholder="输入验证码"
-          disabled={loading}
-          aria-label="删除账号验证码"
-          className="otp-input"
-        />
-        <button
-          type="button"
-          onClick={() => void sendOtp()}
-          disabled={otpSending || cooldown > 0 || dailyLimit || loading}
-          className="btn-primary otp-send"
-        >
-          {otpSending
-            ? "发送中…"
-            : dailyLimit
-              ? "明日再试"
-              : cooldown > 0
-                ? `${cooldown}s 后重发`
-                : "获取验证码"}
-        </button>
-      </div>
+      {/* 单框内嵌发送：输入 6 位验证码后确认提交 */}
+      <OtpSendField
+        ref={otpRef}
+        value={otp}
+        onValueChange={(value) => {
+          setOtp(value);
+          setError("");
+        }}
+        onSend={() => void sendOtp()}
+        sending={otpSending}
+        cooldown={cooldown}
+        dailyLimit={dailyLimit}
+        sent={otpSent}
+        disabled={loading}
+        invalid={Boolean(error)}
+        ariaLabel="删除账号验证码"
+        className="mt-4"
+      />
 
       <p className="min-h-[20px] mt-2 type-caption text-[var(--danger-text)]">
         {error}

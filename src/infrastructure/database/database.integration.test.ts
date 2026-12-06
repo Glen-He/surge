@@ -614,4 +614,46 @@ describe.skipIf(!enabled)("PostgreSQL security invariants", () => {
     await expect(fs.access(committed.trashed!)).rejects.toThrow();
     await expect(fs.access(committed.manifest!)).rejects.toThrow();
   });
+
+  it("头像仅本人可读且删除用户时随 user_avatar 级联清理", async () => {
+    const { readOwnedUserAvatar, saveUserAvatar } = await import(
+      "@/features/account/manage-avatar"
+    );
+    const avatarEmail = `avatar-${crypto.randomUUID()}@example.test`;
+    const avatarUser = await context.internalAdapter.createUser(
+      { name: "Avatar Test", email: avatarEmail, emailVerified: true },
+      { method: "test" },
+    );
+    const fakeJpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+    const saved = await saveUserAvatar({
+      userId: avatarUser.id,
+      email: avatarEmail,
+      contentType: "image/jpeg",
+      bytes: fakeJpeg,
+      clientIp: "198.51.100.20",
+    });
+    expect(saved.image).toMatch(
+      new RegExp(`^/api/account/avatar/${avatarUser.id}\\?v=\\d+$`),
+    );
+
+    const own = await readOwnedUserAvatar({
+      requesterId: avatarUser.id,
+      targetUserId: avatarUser.id,
+    });
+    expect(own?.contentType).toBe("image/jpeg");
+    expect(Buffer.from(own!.bytes)).toEqual(Buffer.from(fakeJpeg));
+
+    const other = await readOwnedUserAvatar({
+      requesterId: userId,
+      targetUserId: avatarUser.id,
+    });
+    expect(other).toBeNull();
+
+    await database.query(`DELETE FROM "user" WHERE id = $1`, [avatarUser.id]);
+    const remaining = await database.query(
+      `SELECT 1 FROM user_avatar WHERE user_id = $1`,
+      [avatarUser.id],
+    );
+    expect(remaining.rows).toHaveLength(0);
+  });
 });

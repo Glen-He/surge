@@ -1,61 +1,444 @@
-/* ============ 账户中心 Shell（1080px 标准内容轨道） ============ */
+/* ============ 标准内容轨道（1080px：全站统一） ============ */
 .account-shell {
   width: min(1080px, calc(100% - 48px));
   margin-inline: auto;
   padding-block: 32px 96px;
 }
 
-.account-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  align-items: stretch;
-  gap: 24px;
-}
-
-.account-card {
+/* ============ 分组面板系统（统一 68px 行高、内缩分割线、等宽行内胶囊） ============ */
+.settings-stack {
+  --settings-row-height: 68px;
+  --settings-row-padding: 12px;
+  --settings-row-gutter: 24px;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  min-height: 280px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  padding: 20px 30px;
-  box-shadow: var(--shadow-card);
+  gap: 28px;
 }
 
-.card-main {
-  margin-top: 24px;
-}
-
-/* 其余卡片内容下移：与账号信息卡的邮箱文字顶部对齐 */
-.card-main.shifted {
-  margin-top: 40px;
-}
-
-/* 关键值行与辅助行固定基线；普通说明和成功徽标占用相同的辅助行高度。 */
-.account-value-row {
-  min-height: var(--line-height-card-title);
-}
-
-.account-detail {
+.settings-group-header {
   display: flex;
   align-items: center;
-  min-height: calc(var(--line-height-caption) + 6px);
-  margin-top: 6px;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+  padding-left: 4px;
+  /* 补齐卡片 1px 外框，使标题栏按钮与卡片内按钮右沿像素级齐平 */
+  padding-right: calc(var(--settings-row-gutter) + 1px);
 }
 
-.card-action {
-  padding-top: 18px;
+.settings-group-header-flush {
+  padding-right: 4px;
+}
+
+.settings-group-title {
+  margin: 0 0 10px 4px;
+  font-size: var(--font-size-caption);
+  line-height: 1.2;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+.settings-group-header .settings-group-title {
+  margin: 0;
+}
+
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* 默认外高 = N × 68px + (N − 1) × 1px + 2px 外框；头像 40px 与双行文案均落在 68px 内 */
+.settings-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: var(--settings-row-height);
+  padding: var(--settings-row-padding) var(--settings-row-gutter);
+  min-width: 0;
+}
+
+.settings-card > .settings-row + .settings-row {
+  margin-top: 1px;
+}
+
+/* 内缩 1px 细分割线：两端与文字和右侧控件齐平，不生硬顶到卡片外圆角 */
+.settings-card > .settings-row + .settings-row::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  inset-inline: var(--settings-row-gutter);
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+
+.settings-row-lead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.settings-row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.settings-row-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-row-title {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: 1.3;
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.settings-identity-row .settings-row-title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.settings-row-desc {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--font-size-caption);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.settings-row-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* 身份头像：40px 圆形，与 68px 行高精确匹配（40 + 12×2 = 64 ≤ 68） */
+.settings-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--font-size-input);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.settings-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.settings-avatar-editable {
+  cursor: pointer;
+}
+
+.settings-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--text-on-fill);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+@media (hover: hover) {
+  .settings-avatar-editable:hover .settings-avatar-overlay {
+    opacity: 1;
+  }
+}
+
+.settings-avatar-editable:focus-visible .settings-avatar-overlay {
+  opacity: 1;
+}
+
+/* 头像裁剪弹窗：选择阶段 80px 大圆预览与裁剪阶段 1:1 圆形画布 */
+.avatar-pick-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 28px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.avatar-pick-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.42);
+  color: var(--text-on-fill);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.avatar-pick-preview:hover .avatar-pick-overlay,
+.avatar-pick-preview:focus-visible .avatar-pick-overlay {
+  opacity: 1;
+}
+
+.avatar-crop-stage {
+  position: relative;
+  width: min(100%, 288px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #1d1d1f;
+}
+
+.avatar-zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 288px);
+  margin-top: 16px;
+}
+
+.avatar-zoom-slider {
+  appearance: none;
+  flex: 1;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.avatar-zoom-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--border-control);
+}
+
+.avatar-zoom-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.avatar-zoom-slider::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--border-control);
+}
+
+.avatar-zoom-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.avatar-zoom-slider:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 存储空间概览进度条（/account/storage 专用，8px 柔和胶囊轨道） */
+.storage-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--control-bg);
+  overflow: hidden;
+}
+
+.storage-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.storage-bar-fill[data-level="warn"] {
+  background: var(--warning);
+}
+
+.storage-bar-fill[data-level="danger"] {
+  background: var(--danger);
+}
+
+/* 存储明细排序分段器（复用灰底轨道 + 白底激活滑块，零描边） */
+.storage-sort-track {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--control-bg);
+}
+
+.storage-sort-btn {
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.storage-sort-btn:hover {
+  color: var(--text-primary);
+}
+
+.storage-sort-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* 用户中心页底操作栏：退出登录通过 .btn-lg 与页头「返回」(.btn-light) 严格统一 40px */
+.settings-page-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 16px;
 }
 
-/* 贴底操作区：提示文字 + 操作按钮一起沉底，卡片高度不被内容撑大 */
-.card-action-wrap {
-  margin-top: auto;
+/* 安全日志事件色调圆点 */
+.security-event-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--icon-muted);
+}
+
+.security-event-dot[data-tone="accent"] {
+  background: var(--accent);
+}
+
+.security-event-dot[data-tone="danger"] {
+  background: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-avatar-overlay,
+  .avatar-pick-overlay,
+  .storage-bar-fill {
+    transition: none;
+  }
+}
+
+/* 行内紧凑状态徽标（已验证 / 当前设备）：18px 高，不撑高双行 68px 行高 */
+.settings-status-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--font-size-caption);
+  line-height: 1.2;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.settings-status-badge[data-tone="success"] {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.settings-status-badge[data-tone="accent"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.settings-status-badge[data-tone="neutral"] {
+  background: var(--control-bg);
+  color: var(--text-secondary);
+}
+
+/* 登录设备裸图标：20px 轻线形，不套厚重方块底 */
+.settings-device-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.settings-device-icon[data-current="true"] {
+  color: var(--accent-text);
+}
+
+/* 不可逆删除账号：默认低对比度防误触，悬停按行内轻量按钮规范浮现 8px 柔红底 */
+.settings-delete-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-disabled);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-regular);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.settings-delete-link:hover {
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
 
 /* ============ 手机响应式 ============ */
@@ -65,15 +448,18 @@
     padding-block: 20px 64px;
   }
 
-  .account-grid {
-    grid-template-columns: 1fr;
-    grid-auto-rows: 1fr;
-    gap: 16px;
+  .settings-stack {
+    --settings-row-gutter: 18px;
+    gap: 24px;
   }
 
-  .account-card {
-    min-height: 280px;
-    padding: 20px 22px;
-    border-radius: var(--radius-xl);
+  .settings-row {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .settings-identity-row .settings-status-badge-desktop {
+    display: none;
   }
 }

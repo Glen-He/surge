@@ -1,5 +1,5 @@
 /* ============ 安全操作 Modal ============ */
-/* 宽度与圆角对齐账号与安全页卡片（.account-card：528px / 22px） */
+/* 宽度与圆角对齐全站卡片体系（528px / 22px） */
 .security-modal {
   width: min(528px, calc(100vw - 32px));
   /* 相对弹窗容器（= 可见视口，键盘弹出时被 visualViewport 缩小），
@@ -42,7 +42,7 @@
   letter-spacing: -0.015em;
 }
 
-/* 关闭按钮：34×34 透明细描边圆，悬停柔和显底色，与汇报弹层同源 */
+/* 关闭按钮：34×34 无边框浅灰正圆，与汇报来源弹窗同源 */
 .security-modal-close {
   display: flex;
   align-items: center;
@@ -50,19 +50,17 @@
   flex-shrink: 0;
   width: 34px;
   height: 34px;
+  border: none;
   border-radius: 50%;
-  background: transparent;
+  background: var(--control-bg);
   color: var(--text-secondary);
-  border: 1px solid var(--border-control);
   transition:
     background-color 0.15s ease,
-    border-color 0.15s ease,
     color 0.15s ease;
 }
 
 .security-modal-close:hover:not(:disabled) {
-  background: var(--control-bg);
-  border-color: var(--border-hover);
+  background: var(--control-hover);
   color: var(--text-primary);
 }
 
@@ -281,22 +279,27 @@
   }
 }
 
-/* 返回链接（‹ 选择其他验证方式） */
+/* 返回链接（‹ 选择其他验证方式）：悬停浮现 8px 柔和浅蓝底，与 .btn-action 一致 */
 .modal-back {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: none;
+  background: transparent;
   border: none;
-  padding: 0;
+  padding: 5px 10px;
+  margin-inline: -10px;
+  border-radius: var(--radius-sm);
   color: var(--accent-text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
-  transition: color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .modal-back:hover {
+  background: var(--accent-soft);
   color: var(--accent-hover);
 }
 

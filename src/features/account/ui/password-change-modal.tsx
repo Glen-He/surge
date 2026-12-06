@@ -18,7 +18,7 @@ import {
   passwordPolicyError,
 } from "@/features/auth/password-policy";
 import { applyOtpRetry, useOtpCooldown } from "@/features/auth/use-otp-cooldown";
-import { OtpCodeInput } from "@/features/auth/otp-code-input";
+import { OtpSendField } from "@/features/auth/otp-send-field";
 import { isOtpCode } from "@/features/auth/otp-code";
 
 // 状态机：选择方式 → 验证（密码 / 邮箱验证码）→ 设置新密码 → 完成
@@ -118,6 +118,7 @@ function PasswordChangeDialog({
   const [passwordError, setPasswordError] = useState("");
 
   const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
   const [cooldown, setCooldown] = useOtpCooldown();
   // 每日上限（自然日 10 次）：按钮静态禁用显示"明日再试"，不跑秒级倒计时
@@ -157,6 +158,7 @@ function PasswordChangeDialog({
         return;
       }
       applyOtpRetry(data, setDailyLimit, setCooldown, 60);
+      setOtpSent(true);
       // 游客模式：响应体直接携带验证码，立即显示（事件驱动，无轮询）
       showGuestOtpFromResponse(data);
       otpRef.current?.focus({ preventScroll: true });
@@ -281,6 +283,7 @@ function PasswordChangeDialog({
       title="修改密码"
       busy={busy}
       dirty={dirty}
+      lockHeight
       bodyClassName="security-modal-body-step"
     >
       {mode === "select" && (
@@ -385,36 +388,25 @@ function PasswordChangeDialog({
               </span>
             </p>
 
-            {/* 单行：验证码输入 + 获取验证码，输满 6 位自动验证 */}
-            <div className="mt-4 flex items-center gap-2.5">
-              <OtpCodeInput
-                ref={otpRef}
-                value={otp}
-                onValueChange={(value) => {
-                  setOtp(value);
-                  setMsg(null);
-                }}
-                onComplete={(value) => void verifyByOtp(value)}
-                placeholder="输入验证码"
-                disabled={loading}
-                aria-label="验证码"
-                className="otp-input"
-              />
-              <button
-                type="button"
-                onClick={sendOtp}
-                disabled={otpSending || cooldown > 0 || dailyLimit || loading}
-                className="btn-primary otp-send"
-              >
-                {otpSending
-                  ? "发送中…"
-                  : dailyLimit
-                    ? "明日再试"
-                    : cooldown > 0
-                      ? `${cooldown}s 后重发`
-                      : "获取验证码"}
-              </button>
-            </div>
+            {/* 单框内嵌发送：输入满 6 位自动验证 */}
+            <OtpSendField
+              ref={otpRef}
+              value={otp}
+              onValueChange={(value) => {
+                setOtp(value);
+                setMsg(null);
+              }}
+              onComplete={(value) => void verifyByOtp(value)}
+              onSend={() => void sendOtp()}
+              sending={otpSending}
+              cooldown={cooldown}
+              dailyLimit={dailyLimit}
+              sent={otpSent}
+              disabled={loading}
+              invalid={Boolean(msg && !msg.ok)}
+              ariaLabel="验证码"
+              className="mt-4"
+            />
             <p className="mt-2 type-caption text-[var(--text-secondary)]">
               验证码 6 位数字，输入后自动验证，5 分钟内有效
             </p>

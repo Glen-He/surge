@@ -1,17 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CardHead } from "@/shared/ui/card-head";
-import {
-  IconChevronRight,
-  IconClock,
-  IconLock,
-  IconMail,
-  IconMonitor,
-  IconUser,
-} from "@/shared/ui/icons";
+import { IconCamera } from "@/shared/ui/icons";
+import { AvatarEditModal } from "@/features/account/ui/avatar-edit-modal";
+import { DisplayNameModal } from "@/features/account/ui/display-name-modal";
 import { EmailChangeModal } from "@/features/account/ui/email-change-modal";
 import { PasswordChangeModal } from "@/features/account/ui/password-change-modal";
 import { SignOutModal } from "@/features/account/ui/sign-out-modal";
@@ -19,12 +13,18 @@ import { clearGuestClientState } from "@/features/auth/guest/guest-session-clien
 import { DeleteAccountModal } from "@/features/account/ui/delete-account-modal";
 import { ApiTokensCard } from "@/features/account/ui/api-tokens-card";
 import { InvitationCard } from "@/features/account/ui/invitation-card";
+import { accountInitial } from "@/features/account/profile-display";
+import { formatStorageSize } from "@/features/account/storage-format";
 import type { ApiTokenInfo } from "@/features/account/api-tokens";
 import type { InviteSummary } from "@/features/auth/registration-invites";
 
-/** 游客会话倒计时：头像 + 邮箱下方一行，每秒刷新，到点由守望器负责退出 */
+export type AccountStorageSummary = {
+  usedBytes: number;
+  maxBytes: number;
+};
+
+/** 游客会话倒计时：显示在身份行次行，每秒刷新，到点由守望器负责退出 */
 function GuestCountdown({ expiresAt }: { expiresAt: string }) {
-  // 首帧渲染占位，挂载后再计时（避免服务端/客户端时间差导致的水合不一致）
   const [left, setLeft] = useState<number | null>(null);
 
   useEffect(() => {
@@ -44,61 +44,62 @@ function GuestCountdown({ expiresAt }: { expiresAt: string }) {
           left % 60,
         ).padStart(2, "0")}`;
 
-  // <10 分钟转红提示紧迫
   const urgent = left !== null && left < 600;
 
   return (
-    // 第二行：邮箱正下方（同一文字列内，天然与邮箱左对齐）。
-    // 清晰度靠文字层级：说明文字灰 13px，时间数字近黑 14px semibold，
-    // 深浅对比聚焦视线，不引入新颜色/容器框。
-    // 文字列总高 ≈ 24 + 10 + 21 = 55px < 头像 56px，行高不变 → 卡片高度不增
-    <div className="mt-[10px] flex items-center gap-1.5 type-caption text-[var(--text-secondary)]">
-      <IconClock
-        className={`h-[15px] w-[15px] shrink-0 ${urgent ? "text-[var(--danger-text)]" : ""}`}
-      />
-      游客会话剩余
-      <span
-        className="type-label"
-        style={{
-          color: urgent ? "var(--danger-text)" : "var(--text-primary)",
-          fontVariantNumeric: "tabular-nums",
-          letterSpacing: "0.02em",
-        }}
-      >
-        {label}
+    <p className="settings-row-desc">
+      <span>
+        游客会话剩余{" "}
+        <span
+          className="font-medium tabular-nums"
+          style={{
+            color: urgent ? "var(--danger-text)" : "var(--text-primary)",
+          }}
+        >
+          {label}
+        </span>
+        ，到期自动退出
       </span>
-      ，到期自动退出
-    </div>
+    </p>
   );
 }
 
-const ICON_USER = <IconUser className="h-[19px] w-[19px]" />;
-const ICON_MAIL = <IconMail className="h-[19px] w-[19px]" />;
-const ICON_LOCK = <IconLock className="h-[19px] w-[19px]" />;
-const ICON_DEVICE = <IconMonitor className="h-[19px] w-[19px]" />;
-const ICON_CHEVRON = <IconChevronRight className="h-[14px] w-[14px]" />;
-
 export function AccountForm({
   email,
+  initialDisplayName,
+  initialAvatarUrl,
+  isAdmin = false,
   deletionRequestedAt,
   guestExpiresAt,
   activeSessionCount,
+  latestSecurityLabel,
+  storage,
   apiToken,
   apiTokenError,
   invitation,
-  invitationError,
+  adminSection,
 }: {
   email: string;
+  initialDisplayName: string | null;
+  initialAvatarUrl: string | null;
+  isAdmin?: boolean;
   deletionRequestedAt: string | null;
   guestExpiresAt: string | null;
   activeSessionCount: number;
-  // 令牌与邀请码由账号页在服务端取好传入，首屏直接渲染，避免"先空态再跳变"
+  latestSecurityLabel?: string | null;
+  storage?: AccountStorageSummary | null;
   apiToken: ApiTokenInfo | null;
   apiTokenError?: string;
   invitation: InviteSummary | null;
-  invitationError?: string;
+  adminSection?: ReactNode;
 }) {
   const router = useRouter();
+  const [displayName, setDisplayName] = useState<string | null>(
+    initialDisplayName,
+  );
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(initialAvatarUrl);
+  const [openAvatar, setOpenAvatar] = useState(false);
+  const [openName, setOpenName] = useState(false);
   const [openEmail, setOpenEmail] = useState(false);
   const [openPassword, setOpenPassword] = useState(false);
   const [openSignOut, setOpenSignOut] = useState(false);
@@ -107,6 +108,9 @@ export function AccountForm({
   const [signOutError, setSignOutError] = useState("");
   const [cancelingDeletion, setCancelingDeletion] = useState(false);
   const [cancelDeletionError, setCancelDeletionError] = useState("");
+
+  const isGuest = Boolean(guestExpiresAt);
+  const initial = accountInitial(displayName, email);
 
   // 冷却期截止日期 = 申请时间 + 15 天
   const deletionLabel = (() => {
@@ -145,7 +149,6 @@ export function AccountForm({
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 20_000);
     try {
-      // 统一走自建 end-session：游客账号会被销毁沙箱，真实用户注销会话
       const response = await fetch("/api/auth/end-session", {
         method: "POST",
         signal: controller.signal,
@@ -174,162 +177,286 @@ export function AccountForm({
 
   return (
     <>
-      <div className="account-grid">
-        {/* ── 账号信息 ── */}
-        <section className="account-card">
-          <CardHead icon={ICON_USER} title="账号信息" />
-          <div className="card-main flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] type-section-title text-[var(--accent-text)]">
-              {email.slice(0, 1).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <p className="break-email type-value text-[var(--text-primary)]">
-                {email}
-              </p>
-              {guestExpiresAt && <GuestCountdown expiresAt={guestExpiresAt} />}
-            </div>
-          </div>
-          <div className="card-action-wrap">
-            <p className="mt-4 min-h-[var(--line-height-caption)] text-right type-caption text-[var(--danger-text)]">
-              {cancelDeletionError ||
-                (deletionRequestedAt
-                  ? `已申请删除，${deletionLabel} 前可取消。`
-                  : null)}
-            </p>
-            <div className="card-action">
-              {deletionRequestedAt ? (
-                <button
-                  type="button"
-                  disabled={cancelingDeletion}
-                  onClick={() => void handleCancelDeletion()}
-                  className="btn-action disabled:cursor-not-allowed disabled:opacity-[var(--disabled-opacity)]"
-                >
-                  {cancelingDeletion ? "取消中…" : "取消删除"}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setOpenDelete(true)}
-                  className="btn-action-danger"
-                >
-                  删除账号
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* ── 登录邮箱 ── */}
-        <section className="account-card">
-          <CardHead
-            icon={ICON_MAIL}
-            title="登录邮箱"
-          />
-          <div className="card-main shifted">
-            <p className="break-email type-value text-[var(--text-primary)]">
-              {email}
-            </p>
-            <div className="account-detail"><span className="badge-success">已验证</span></div>
-          </div>
-          <div className="card-action-wrap">
-            <div className="card-action">
+      <div className="settings-stack">
+        {/* ── 仅在已申请删除的 15 天冷却期内置顶提醒 ── */}
+        {deletionRequestedAt && (
+          <section className="rounded-[var(--radius-xl)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="type-label font-semibold text-[var(--danger-text)]">
+                  账号删除冷却中
+                </p>
+                <p className="mt-0.5 type-caption text-[var(--text-primary)]">
+                  将于 {deletionLabel} 永久删除账号与全部汇报，期满前可随时取消。
+                </p>
+                {cancelDeletionError && (
+                  <p role="alert" className="mt-1 type-caption text-[var(--danger-text)]">
+                    {cancelDeletionError}
+                  </p>
+                )}
+              </div>
               <button
                 type="button"
-                onClick={() => setOpenEmail(true)}
-                className="btn-action"
+                disabled={cancelingDeletion}
+                onClick={() => void handleCancelDeletion()}
+                className="btn-pill btn-pill-surface"
               >
-                修改邮箱
+                {cancelingDeletion ? "取消中…" : "取消删除"}
               </button>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        {/* ── 登录密码 ── */}
-        <section className="account-card">
-          <CardHead
-            icon={ICON_LOCK}
-            title="登录密码"
-          />
-          <div className="card-main shifted">
-            <p className="type-value tracking-[0.22em] text-[var(--text-primary)]">
-              ••••••••••••
-            </p>
-            <p className="account-detail type-caption text-[var(--text-secondary)]">
-              支持当前密码或邮箱验证码验证
-            </p>
-          </div>
-          <div className="card-action-wrap">
-            <div className="card-action">
-              <button
-                type="button"
-                onClick={() => setOpenPassword(true)}
-                className="btn-action"
-              >
-                修改密码
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* ── 登录设备 ── */}
-        <section className="account-card">
-          <CardHead
-            icon={ICON_DEVICE}
-            title="登录设备"
-          />
-          <div className="card-main shifted">
-            <p className="type-value text-[var(--text-primary)]">
-              {guestExpiresAt ? "当前设备" : `${activeSessionCount} 个登录会话`}
-            </p>
-            <div className="account-detail">
-              <span className="badge-success">{guestExpiresAt ? "活跃" : "当前设备在线"}</span>
-            </div>
-          </div>
-          <div className="card-action-wrap">
-            <div className="card-action gap-6">
-              {guestExpiresAt ? (
-                <button
-                  type="button"
-                  onClick={() => setOpenSignOut(true)}
-                  className="btn-action-danger"
-                >
-                  退出登录
-                </button>
-              ) : (
-                <>
+        {/* ── 板块 1：个人资料（可点击更换头像 + 用户名设置）── */}
+        <section>
+          <h2 className="settings-group-title">个人资料</h2>
+          <div className="settings-card">
+            <div className="settings-row settings-identity-row">
+              <div className="settings-row-lead">
+                {isGuest ? (
+                  <div className="settings-avatar" aria-hidden="true">
+                    {initial}
+                  </div>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => setOpenSignOut(true)}
-                    className="btn-action-danger"
+                    aria-label="更换头像"
+                    onClick={() => setOpenAvatar(true)}
+                    className="settings-avatar settings-avatar-editable"
                   >
-                    退出登录
+                    {avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={avatarUrl} alt="" />
+                    ) : (
+                      <span>{initial}</span>
+                    )}
+                    <span className="settings-avatar-overlay" aria-hidden="true">
+                      <IconCamera className="h-[18px] w-[18px]" />
+                    </span>
                   </button>
-                  <Link href="/account/sessions" className="btn-action">
-                    管理设备
-                    {ICON_CHEVRON}
-                  </Link>
-                </>
+                )}
+
+                <div className="settings-row-copy">
+                  <div className="settings-row-title-line">
+                    <p className="settings-row-title truncate">
+                      {displayName ?? email}
+                    </p>
+                    <span
+                      className={`settings-status-badge ${isGuest ? "" : "settings-status-badge-desktop"}`}
+                      data-tone={isGuest ? "accent" : "success"}
+                    >
+                      {isGuest ? "游客模式" : "已验证"}
+                    </span>
+                    {isAdmin && (
+                      <span
+                        className="settings-status-badge settings-status-badge-desktop"
+                        data-tone="neutral"
+                      >
+                        管理员
+                      </span>
+                    )}
+                  </div>
+                  {guestExpiresAt ? (
+                    <GuestCountdown expiresAt={guestExpiresAt} />
+                  ) : (
+                    <p className="settings-row-desc">
+                      <span className="truncate">
+                        {displayName ? email : isAdmin ? "管理员账号" : "正式账号"}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              </div>
+              {!isGuest && (
+                <div className="settings-row-control">
+                  <button
+                    type="button"
+                    onClick={() => setOpenAvatar(true)}
+                    className="btn-pill"
+                  >
+                    更换头像
+                  </button>
+                </div>
               )}
             </div>
+
+            {!isGuest && (
+              <div className="settings-row">
+                <div className="settings-row-copy">
+                  <h3 className="settings-row-title">用户名</h3>
+                  <p className="settings-row-desc">
+                    <span className="truncate">{displayName ?? "未设置"}</span>
+                  </p>
+                </div>
+                <div className="settings-row-control">
+                  <button
+                    type="button"
+                    onClick={() => setOpenName(true)}
+                    className="btn-pill"
+                  >
+                    修改
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* ── API 令牌（程序化上传）── */}
-        <ApiTokensCard
-          isGuest={Boolean(guestExpiresAt)}
-          initialToken={apiToken}
-          initialError={apiTokenError}
-        />
+        {/* ── 板块 2：登录与安全（邮箱 + 密码 + 登录设备 + 安全记录）── */}
+        <section>
+          <h2 className="settings-group-title">登录与安全</h2>
+          <div className="settings-card">
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <h3 className="settings-row-title">登录邮箱</h3>
+                <p className="settings-row-desc">
+                  <span className="truncate">{email}</span>
+                </p>
+              </div>
+              <div className="settings-row-control">
+                <button
+                  type="button"
+                  onClick={() => setOpenEmail(true)}
+                  className="btn-pill"
+                >
+                  修改
+                </button>
+              </div>
+            </div>
 
-        {/* ── 邀请注册（每个正式用户一个邀请码）── */}
-        <InvitationCard
-          isGuest={Boolean(guestExpiresAt)}
-          initialInvite={invitation}
-          initialError={invitationError}
-        />
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <h3 className="settings-row-title">登录密码</h3>
+                <p className="settings-row-desc">已设置</p>
+              </div>
+              <div className="settings-row-control">
+                <button
+                  type="button"
+                  onClick={() => setOpenPassword(true)}
+                  className="btn-pill"
+                >
+                  修改
+                </button>
+              </div>
+            </div>
+
+            {!isGuest && (
+              <>
+                <div className="settings-row">
+                  <div className="settings-row-copy">
+                    <h3 className="settings-row-title">登录设备</h3>
+                    <p className="settings-row-desc tabular-nums">
+                      当前共 {activeSessionCount} 个活跃会话
+                    </p>
+                  </div>
+                  <div className="settings-row-control">
+                    <Link href="/account/sessions" className="btn-pill">
+                      查看设备
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="settings-row">
+                  <div className="settings-row-copy">
+                    <h3 className="settings-row-title">安全记录</h3>
+                    <p className="settings-row-desc">
+                      <span className="truncate">
+                        {latestSecurityLabel
+                          ? `最近操作：${latestSecurityLabel}`
+                          : "暂无近期安全操作记录"}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="settings-row-control">
+                    <Link href="/account/security-log" className="btn-pill">
+                      查看记录
+                    </Link>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* ── 板块 3：空间与开发者（仅正式账号显示）── */}
+        {!isGuest && (
+          <section>
+            <h2 className="settings-group-title">空间与开发者</h2>
+            <div className="settings-card">
+              {storage && (
+                <div className="settings-row">
+                  <div className="settings-row-copy">
+                    <h3 className="settings-row-title">存储空间</h3>
+                    <p className="settings-row-desc tabular-nums">
+                      已用 {formatStorageSize(storage.usedBytes)} /{" "}
+                      {formatStorageSize(storage.maxBytes)}
+                    </p>
+                  </div>
+                  <div className="settings-row-control">
+                    <Link href="/account/storage" className="btn-pill">
+                      管理空间
+                    </Link>
+                  </div>
+                </div>
+              )}
+              <ApiTokensCard
+                isGuest={isGuest}
+                initialToken={apiToken}
+                initialError={apiTokenError}
+              />
+              <InvitationCard initialInvite={invitation} />
+            </div>
+          </section>
+        )}
+
+        {/* ── 板块 4：系统管理（仅管理员可见）── */}
+        {adminSection}
+
+        {/* ── 底部收尾：与页头「返回」统一 40px 高度，删除账号以弱文字置于左侧防误触 ── */}
+        <section className="settings-page-actions">
+          {!deletionRequestedAt && (
+            <button
+              type="button"
+              onClick={() => setOpenDelete(true)}
+              className="settings-delete-link"
+            >
+              删除账号
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setOpenSignOut(true)}
+            className="btn-danger btn-lg"
+          >
+            退出登录
+          </button>
+        </section>
       </div>
 
-      {/* 弹窗：所有敏感操作在当前页面完成 */}
+      {/* 弹窗：头像裁剪、用户名、邮箱、密码、退出、删除 */}
+      {!isGuest && (
+        <>
+          <AvatarEditModal
+            open={openAvatar}
+            onClose={() => setOpenAvatar(false)}
+            currentImage={avatarUrl}
+            initial={initial}
+            onUpdated={(nextImage) => {
+              setAvatarUrl(nextImage);
+              router.refresh();
+            }}
+          />
+          <DisplayNameModal
+            open={openName}
+            onClose={() => setOpenName(false)}
+            initialName={displayName}
+            onSaved={(nextName) => {
+              setDisplayName(nextName);
+              router.refresh();
+            }}
+          />
+        </>
+      )}
       <EmailChangeModal
         open={openEmail}
         onClose={() => setOpenEmail(false)}
@@ -347,7 +474,7 @@ export function AccountForm({
           setSignOutError("");
         }}
         onConfirm={handleSignOut}
-        isGuest={Boolean(guestExpiresAt)}
+        isGuest={isGuest}
         loading={signOutLoading}
         error={signOutError}
       />

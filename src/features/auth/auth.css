@@ -434,27 +434,25 @@
   cursor: not-allowed;
 }
 
-/* 游客登录：浅色次级按钮，hover 变深 */
+/* 游客登录：无边框浅灰次级按钮，与主提交按钮严格等高 40px */
 .auth-guest {
   width: 100%;
-  height: 42px;
+  height: 40px;
   border-radius: 999px;
-  border: 1px solid var(--border-control);
-  background: var(--surface);
-  color: var(--text-secondary);
+  border: 0;
+  background: var(--control-bg);
+  color: var(--text-primary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
   transition:
     background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+    color 0.15s ease;
 }
 
 .auth-guest:hover {
   background: var(--control-hover);
   color: var(--text-primary);
-  border-color: var(--border-hover);
 }
 
 @media (max-width: 768px) {

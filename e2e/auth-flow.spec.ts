@@ -213,7 +213,7 @@ test("登录与注册切换不会改变认证卡片尺寸", async ({ page }, tes
       expect(loginSubmit).not.toBeNull();
       expect(loginGuest).not.toBeNull();
       expect(loginSubmit?.height).toBe(40);
-      expect(loginGuest?.height).toBe(42);
+      expect(loginGuest?.height).toBe(40);
       expect(loginSubmit?.width).toBe(loginGuest?.width);
       expect(loginSubmit!.x).toBeLessThan(loginGuest!.x);
       expect(forgotPassword).not.toBeNull();
@@ -339,7 +339,7 @@ test("注册验证码使用单输入框并阻止重复自动提交", async ({ pa
 
     const otpInput = registrationDialog.getByLabel("验证码", { exact: true });
     await expect(otpInput).toHaveCount(1);
-    await expect(otpInput).toHaveClass(/otp-input/);
+    await expect(otpInput).toHaveClass(/otp-field-input/);
     await expect(otpInput).toHaveAttribute("maxlength", "6");
     await expect(otpInput).toHaveAttribute("autocomplete", "one-time-code");
 
@@ -1039,9 +1039,13 @@ test("密码登录、重新验证与分享弹窗交互保持稳定", async ({ pa
   await expect(page.getByRole("link", { name: "系统管理" })).toHaveCount(0);
   await page.getByRole("link", { name: "用户中心" }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole("link", { name: "管理后台" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "个人资料" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "邀请注册" })).toBeVisible();
-  await page.getByRole("button", { name: "修改密码" }).click();
+  await expect(page.getByRole("heading", { name: "系统管理" })).toBeVisible();
+  await page
+    .locator(".settings-row", { has: page.getByRole("heading", { name: "登录密码" }) })
+    .getByRole("button", { name: "修改" })
+    .click();
   const passwordModal = page.locator(".security-modal");
   await expect(passwordModal).toBeVisible();
   await page.waitForTimeout(250);
@@ -1098,7 +1102,10 @@ test("密码登录、重新验证与分享弹窗交互保持稳定", async ({ pa
       body: JSON.stringify({ emailChangeToken: "e2e-email-change-token" }),
     });
   });
-  await page.getByRole("button", { name: "修改邮箱" }).click();
+  await page
+    .locator(".settings-row", { has: page.getByRole("heading", { name: "登录邮箱" }) })
+    .getByRole("button", { name: "修改" })
+    .click();
   const emailModal = page.locator(".security-modal");
   await expect(emailModal).toBeVisible();
   await page.waitForTimeout(250);
@@ -1122,82 +1129,53 @@ test("密码登录、重新验证与分享弹窗交互保持稳定", async ({ pa
   await page.getByRole("button", { name: "关闭" }).click();
   await page.unroute("**/api/account/email/verify-old");
 
-  await page.getByRole("button", { name: "新建令牌" }).click();
-  const apiToken = page.locator("code").filter({ hasText: /^sgk_/ }).first();
-  await expect(apiToken).toBeVisible();
-  await expect(
-    page.getByText("更换或撤销后旧值立即失效", { exact: true }).first(),
-  ).toBeVisible();
-  const apiTokenText = await apiToken.textContent();
-  await page.reload();
-  await page.getByRole("button", { name: "显示令牌" }).click();
-  await expect(
-    page.locator("code").filter({ hasText: apiTokenText ?? "" }).first(),
-  ).toBeVisible();
-  const apiTokenCard = page.locator("section.account-card").filter({
+  const apiTokenRow = page.locator(".settings-row", {
     has: page.getByRole("heading", { name: "API 令牌" }),
   });
-  const copyTokenButton = apiTokenCard.locator('[data-copy-variant="icon"]');
-  await expect(copyTokenButton).toHaveAccessibleName("复制令牌");
+  await apiTokenRow.getByRole("button", { name: /创建|管理/ }).click();
+  await page.getByRole("button", { name: "新建令牌" }).click();
+  const apiTokenModal = page.locator(".security-modal");
+  const apiToken = apiTokenModal.locator("code").filter({ hasText: /^sgk_/ }).first();
+  await expect(apiToken).toBeVisible();
+  const apiTokenText = await apiToken.textContent();
+  await page.getByRole("button", { name: "关闭" }).click();
+  await page.reload();
+  const copyTokenButton = apiTokenRow.locator('[data-copy-variant="icon"]');
+  await expect(copyTokenButton).toHaveAccessibleName("复制 API 令牌");
   await copyTokenButton.click();
   await expect(copyTokenButton).toHaveAttribute("data-copy-state", "copied");
   await expect(copyTokenButton).toHaveCSS("color", "rgb(52, 199, 89)");
   await expect(copyTokenButton).toHaveAccessibleName("令牌已复制");
-  await page.getByRole("button", { name: "生成邀请码" }).click();
+  await apiTokenRow.getByRole("button", { name: "管理" }).click();
+  await page.getByRole("button", { name: "显示令牌" }).click();
+  await expect(
+    page.locator(".security-modal code").filter({ hasText: apiTokenText ?? "" }).first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "关闭" }).click();
+
+  await page.getByRole("link", { name: "查看邀请" }).click();
+  await expect(page).toHaveURL(/\/account\/invitations$/);
+  await expect(page.getByRole("heading", { name: "邀请注册" })).toBeVisible();
+  await page.getByRole("button", { name: "生成" }).click();
   const inviteCode = page.locator("code").filter({ hasText: /^[0-9A-Z]{6}$/ }).first();
   await expect(inviteCode).toBeVisible();
   const inviteCodeText = await inviteCode.textContent();
-  await expect(page.getByRole("button", { name: "复制邀请链接" })).toBeVisible();
-  await expect(page.getByText("0 人已注册", { exact: true })).toBeVisible();
-  await expect(
-    page.getByText("更换或撤销后旧值立即失效", { exact: true }).last(),
-  ).toBeVisible();
-  const invitationCard = page.locator("section.account-card").filter({
-    has: page.getByRole("heading", { name: "邀请注册" }),
-  });
-  const invitationCardBox = await invitationCard.boundingBox();
-  const inviteCodeBox = await inviteCode.boundingBox();
-  const copyInviteBox = await page
-    .getByRole("button", { name: "复制邀请链接" })
-    .boundingBox();
-  const inviteCountBox = await page
-    .getByText("0 人已注册", { exact: true })
-    .boundingBox();
-  const detailsLinkBox = await page
-    .getByRole("link", { name: "查看邀请详情" })
-    .boundingBox();
-  expect(invitationCardBox).not.toBeNull();
-  expect(inviteCodeBox).not.toBeNull();
-  expect(copyInviteBox).not.toBeNull();
-  expect(inviteCountBox).not.toBeNull();
-  expect(detailsLinkBox).not.toBeNull();
-  expect(copyInviteBox!.x - (inviteCodeBox!.x + inviteCodeBox!.width)).toBeLessThanOrEqual(6);
-  expect(inviteCountBox!.x).toBeGreaterThan(copyInviteBox!.x + copyInviteBox!.width);
-  expect(
-    Math.abs(
-      detailsLinkBox!.x +
-        detailsLinkBox!.width -
-        (invitationCardBox!.x + invitationCardBox!.width - 30),
-    ),
-  ).toBeLessThanOrEqual(2);
-  const copyInviteButton = invitationCard.locator(
-    '[data-copy-variant="icon"]',
-  );
-  await copyInviteButton.click();
-  await expect(copyInviteButton).toHaveAttribute("data-copy-state", "copied");
-  await expect(copyInviteButton).toHaveCSS("color", "rgb(52, 199, 89)");
-  await expect(copyInviteButton).toHaveAccessibleName("邀请链接已复制");
-  await page.getByRole("link", { name: "查看邀请详情" }).click();
-  await expect(page).toHaveURL(/\/account\/invitations$/);
-  await expect(page.getByRole("heading", { name: "邀请详情" })).toBeVisible();
   await expect(page.getByText("0 人", { exact: true })).toBeVisible();
   await expect(page.getByText("正常使用", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "返回", exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
   await page.reload();
-  await expect(page.locator("code").filter({ hasText: inviteCodeText ?? "" }).first()).toBeVisible();
-  await page.getByRole("link", { name: "管理后台" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  const invitationRow = page.locator(".settings-row", {
+    has: page.getByRole("heading", { name: "邀请注册" }),
+  });
+  await expect(
+    invitationRow.locator("code").filter({ hasText: inviteCodeText ?? "" }).first(),
+  ).toBeVisible();
+  const copyInviteButton = invitationRow.locator('[data-copy-variant="icon"]');
+  await copyInviteButton.click();
+  await expect(copyInviteButton).toHaveAttribute("data-copy-state", "copied");
+  await expect(copyInviteButton).toHaveCSS("color", "rgb(52, 199, 89)");
+  await expect(copyInviteButton).toHaveAccessibleName("邀请链接已复制");
   const registrationToggle = page.getByRole("switch", {
     name: "允许用户注册",
   });
