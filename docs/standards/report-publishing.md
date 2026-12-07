@@ -2,6 +2,8 @@
 
 适用范围覆盖 Mac 与 zjpt 的 `workshop/**` 汇报同步、`report.zip` 重建和 Orion 线上汇报发布。发布台账 `workshop/upload.md` 保存在 Mac，用于核对线上项目状态和 slug 归属。
 
+Mac 和 zjpt 的汇报工作区均为各自 SURGE 代码检出目录下的 `workshop/`。
+
 ---
 
 ## 一、工作区同步与打包
@@ -30,11 +32,11 @@ API 基址为当前实例的 `/api/v1/reports`，通过 `Authorization: Bearer <
 - **[MUST] 新建走 `POST`，更新走 `PATCH`**：
   - 新项目一律 `POST /api/v1/reports` 获取新 `slug`；**仅当明确更新同一既有项目时**才允许 `PATCH /api/v1/reports/{slug}`（PATCH 会无确认整体替换目标项目文件与元数据）。
   - 上传前必须先查 本地台账 `workshop/upload.md` 线上报告注册表核对 `slug` 与路径归属；禁止复用 `.local/deploy.env` 里残留的旧 slug 给其他报告做 PATCH。
-- **[MUST] 六字段一次填全，`<title>` 字面一致**：每次 POST/PATCH 必须随文件一次提交 `title`、`date`、`tag`、`tagColor`、`description`、`keywords`，禁止留空或套模板；`title` 与 HTML `<title>` 字面完全一致（≤ 20 等效中文字符，全角 1 / 半角 0.5）。
+- **[MUST] 六字段一次填全，`<title>` 字面一致**：每次 POST/PATCH 必须随文件一次提交 `title`、`date`、`tag`、`tagColor`、`description`、`keywords`，禁止留空或套模板；`title` 与 HTML `<title>` 字面完全一致（平台硬上限 ≤ 20 等效中文字符，全角 1 / 半角 0.5；项目命名口径更严，必须大于 10、小于 16 权字，见本地台账 `workshop/upload.md` 第二节）。
 
 | 字段 | 限制与约束 |
 |---|---|
-| `title` | 必填，≤ 20 字（全角 1 / 半角 0.5），与 `<title>` 完全一致 |
+| `title` | 必填，平台上限 ≤ 20 字（全角 1 / 半角 0.5），项目口径 > 10 且 < 16，与 `<title>` 完全一致 |
 | `date` | 必填，`YYYY-MM-DD` |
 | `tag` | ≤ 6 字，按该项目内容单独拟定 |
 | `tagColor` | 只能取色板值：`#FEE2E2` 红、`#FFEDD5` 橙、`#FEF3C7` 黄、`#DCFCE7` 绿、`#DBEAFE` 蓝、`#F3E8FF` 紫、`#F1F5F9` 灰（非法值会静默回退红色） |
@@ -46,14 +48,14 @@ API 基址为当前实例的 `/api/v1/reports`，通过 `Authorization: Bearer <
 ## 三、上传命令模板与发布后双验证
 
 ```bash
-# 从本地部署配置载入 SURGE_REPORTS_API 和 SURGE_API_TOKEN 后执行。
+# 从本地部署配置（workshop/<日期>/.local/deploy.env）载入 GLENHE_API 和 GLENHE_TOKEN 后执行。
 # 新建项目（POST，返回新 slug）
-curl -s -X POST "$SURGE_REPORTS_API" -H "Authorization: Bearer $SURGE_API_TOKEN" \
+curl -s -X POST "$GLENHE_API" -H "Authorization: Bearer $GLENHE_TOKEN" \
   -F "file=@<zip 路径>" -F "title=…" -F "date=YYYY-MM-DD" \
   -F "tag=…" -F "tagColor=#DBEAFE" -F "description=…" -F "keywords=…"
 
 # 更新既有项目（PATCH，先核对 upload.md 归属）
-curl -s -X PATCH "$SURGE_REPORTS_API/<slug>" -H "Authorization: Bearer $SURGE_API_TOKEN" \
+curl -s -X PATCH "$GLENHE_API/<slug>" -H "Authorization: Bearer $GLENHE_TOKEN" \
   -F "file=@<zip 路径>" -F "title=…" -F "date=…" \
   -F "tag=…" -F "tagColor=…" -F "description=…" -F "keywords=…"
 ```

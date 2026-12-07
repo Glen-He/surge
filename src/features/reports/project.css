@@ -322,7 +322,6 @@ textarea.project-input {
   .report-card-touch-shell::before {
     content: "";
     position: absolute;
-    z-index: 0;
     top: 0;
     right: 0;
     bottom: 0;
@@ -345,7 +344,7 @@ textarea.project-input {
 
   .report-card-touch-shell > .report-card-touch-activator {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-card-action);
     background: transparent;
     border-color: transparent;
     box-shadow: none;

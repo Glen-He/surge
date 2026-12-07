@@ -214,7 +214,7 @@ export function AvatarEditModal({
             aria-label="选择头像图片"
             disabled={busy}
             onClick={pickFile}
-            className="avatar-pick-preview"
+            className="avatar-pick-preview type-section-title"
           >
             {currentImage ? (
               // eslint-disable-next-line @next/next/no-img-element

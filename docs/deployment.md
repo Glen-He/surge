@@ -4,7 +4,7 @@ SURGE 使用 Node.js 24+、pnpm 12.26.0 和 PostgreSQL 18。生产运行在云�
 
 ## 项目代码分发
 
-- **[MUST] Mac 与 zjpt**。Mac 的代码提交成功推送到 GitHub 后，由 Mac 通过 SSH 发起 zjpt 更新。zjpt 从 GitHub 拉取对应分支，核对当前提交 SHA 与本次已推送的目标 SHA 一致。
+- **[MUST] Mac 与 zjpt**。Mac 的代码提交成功推送到 GitHub 后，由 Mac 通过 SSH 发起 zjpt 更新。zjpt 从 GitHub 拉取对应分支，核对当前提交 SHA 与本次已推送的目标 SHA 一致。zjpt 代码检出目录下的 `workshop/` 即汇报工作区。
 - **[MUST] Orion**。生产部署时在 Orion 直接从 GitHub 拉取目标提交，核对 SHA 后再构建和部署。GitHub 推送后的 zjpt 更新与 Orion 部署是独立操作。
 
 汇报工作区同步和线上 API 发布按[汇报发布规范](./standards/report-publishing.md)执行。

@@ -92,4 +92,4 @@ pnpm test:unit
 
 ## 许可
 
-SURGE 自有代码和文档采用 MIT License，详见 [`LICENSE`](./LICENSE)。内置 ECharts 6.1.0 与现有汇报使用的 5.5.0 均采用 [Apache License 2.0](./reports/_shared/LICENSE.echarts)，随附声明见 [6.1.0 NOTICE](./reports/_shared/NOTICE.echarts-6.1.0) 和 [5.5.0 NOTICE](./reports/_shared/NOTICE.echarts)。
+SURGE 自有代码和文档采用 MIT License，详见 [`LICENSE`](./LICENSE)。汇报随包分发的 ECharts 6.1.0 采用 [Apache License 2.0](./reports/demo-templates/tpl-01/assets/echarts.min.js.LICENSE.txt)，随附声明见 [NOTICE](./reports/demo-templates/tpl-01/assets/echarts.min.js.NOTICE.txt)。

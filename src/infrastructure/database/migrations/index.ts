@@ -6,8 +6,9 @@
 // - pg_advisory_lock 防止多实例并发迁移（同库多进程同时启动的场景）
 //
 // 新增迁移示例：
-//   1. 新建 033-xxx.ts 导出 Migration；2. 在下方 MIGRATIONS 按版本序追加。
+//   1. 新建 035-xxx.ts 导出 Migration；2. 在下方 MIGRATIONS 按版本序追加。
 //   statements 一经发布不可修改（schema_migrations.checksum 会拒绝）。
+// 历史版本 018、019 已从代码中移除：数据库若留有这两条记录，启动时按未知版本告警并忽略。
 
 import { createHash } from "node:crypto";
 import { db } from "@/infrastructure/database/client";

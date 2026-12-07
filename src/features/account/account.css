@@ -81,7 +81,7 @@
 .settings-row-lead {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
   flex: 1;
 }
@@ -196,9 +196,6 @@
   overflow: hidden;
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 28px;
-  font-weight: var(--font-weight-semibold);
-  line-height: 1;
   cursor: pointer;
 }
 
@@ -439,19 +436,22 @@
   color: var(--danger-text);
 }
 
-/* ============ 手机响应式 ============ */
+/* ============ 平板与手机响应式 ============ */
 @media (max-width: 768px) {
-  .account-shell {
-    width: calc(100% - 32px);
-    padding-block: 20px 64px;
-  }
-
   .settings-stack {
-    --settings-row-gutter: 18px;
+    --settings-row-gutter: 16px;
     gap: 24px;
   }
 
   .settings-row {
-    gap: 14px;
+    gap: 12px;
+  }
+}
+
+/* 移动端才收窄页面左右边距；平板档（641–768px）保持桌面 ≥ 24px 边距。 */
+@media (max-width: 640px) {
+  .account-shell {
+    width: calc(100% - 32px);
+    padding-block: 20px 64px;
   }
 }

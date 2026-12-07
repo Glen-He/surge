@@ -331,6 +331,7 @@ test("快照版本 ID、分享专用流式 ZIP 下载与 file:// 离线打开全
         action: (b as HTMLElement).dataset.action,
         text: b.textContent?.trim(),
         title: (b as HTMLElement).title,
+        label: b.getAttribute("aria-label"),
         height: Math.round(b.getBoundingClientRect().height),
       }));
     });
@@ -340,7 +341,8 @@ test("快照版本 ID、分享专用流式 ZIP 下载与 file:// 离线打开全
     text: "下载",
     height: 36,
   });
-  expect(shareActions[0].title).toContain(`v2 · ${v2.snapshotId}`);
+  expect(shareActions[0].title).toBe("");
+  expect(shareActions[0].label).toContain(`v2 · ${v2.snapshotId}`);
   if (SCREENSHOT_DIR) {
     await visitorPage.screenshot({ path: path.join(SCREENSHOT_DIR, "share-single.png") });
   }

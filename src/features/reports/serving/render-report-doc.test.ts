@@ -1,3 +1,4 @@
+import { Script } from "node:vm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reportDocCsp, renderReportDoc } from "@/features/reports/serving/render-report-doc";
 import {
@@ -243,7 +244,10 @@ describe("renderReportDoc", () => {
     expect(out).toContain("*{scrollbar-width:none}*::-webkit-scrollbar{display:none}");
     expect(out).not.toContain("__surgeReportHeight");
     expect(out).toContain("data-surge-report-header");
-    expect(out).toContain("__surgeReportHeaderReady");
+    const headerScript = Array.from(out.matchAll(/<script>([\s\S]*?)<\/script>/g), ([, body]) => body)
+      .find((body) => body.includes("__surgeReportHeaderReady"));
+    expect(headerScript).toBeDefined();
+    expect(() => new Script(headerScript!)).not.toThrow();
     expect(out).toContain("__surgeReportHeaderAction");
     expect(out).toContain("event.isTrusted");
     expect(out).toContain("document.currentScript");

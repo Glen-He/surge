@@ -297,7 +297,7 @@ textarea:is(:autofill, :-webkit-autofill) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   height: 36px;
   padding: 0 18px;
   min-width: 84px;
@@ -416,7 +416,7 @@ textarea:is(:autofill, :-webkit-autofill) {
 .btn-danger-soft:disabled {
   background: var(--control-bg);
   color: var(--text-secondary);
-  opacity: 0.65;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -507,7 +507,7 @@ textarea:is(:autofill, :-webkit-autofill) {
   background: var(--control-bg);
   color: var(--text-secondary);
   cursor: not-allowed;
-  opacity: 0.65;
+  opacity: var(--disabled-opacity);
 }
 
 /* 极紧凑列表项胶囊（28px，无边框）：用于分享弹窗已有列表行内操作 */
@@ -566,7 +566,7 @@ textarea:is(:autofill, :-webkit-autofill) {
   background: var(--control-bg);
   color: var(--text-secondary);
   cursor: not-allowed;
-  opacity: 0.65;
+  opacity: var(--disabled-opacity);
 }
 
 /* 轻量文字 Action（主页卡片里的「修改邮箱 / 修改密码」），悬停柔和浮现浅底 */
@@ -633,7 +633,7 @@ textarea:is(:autofill, :-webkit-autofill) {
 .btn-light {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 36px;
   padding: 0 16px;
   border-radius: 999px;
@@ -658,7 +658,7 @@ textarea:is(:autofill, :-webkit-autofill) {
   margin-top: 24px;
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
 }
 
 /* 成对等宽由按钮类自身的 min-width 保证，长文案不压缩。 */
@@ -768,7 +768,7 @@ textarea:is(:autofill, :-webkit-autofill) {
 .disclosure-plus::after {
   content: "";
   position: absolute;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   background: var(--text-primary);
   transition: transform 150ms ease, opacity 150ms ease;
 }
@@ -839,7 +839,7 @@ textarea:is(:autofill, :-webkit-autofill) {
 }
 
 .animate-fade-up {
-  animation: fade-up 0.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: fade-up 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .animate-fade-in {

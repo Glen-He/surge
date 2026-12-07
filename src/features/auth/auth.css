@@ -110,6 +110,8 @@
 /* 分段滑块：全圆胶囊 36px（与全站标准分段器统一）；indicator 宽度按“容器可用宽度”计算，天然对称 */
 .auth-tabs {
   position: relative;
+  /* 分段器内部层级自成一体：滑块与选项的 z-index 不参与全站语义层级。 */
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   height: 36px;
@@ -167,6 +169,8 @@
   --auth-field-background: var(--surface);
   --auth-field-border: var(--border-control);
   position: relative;
+  /* 字段内图标、浮动标签与眼睛按钮的层级自成一体，不参与全站语义层级。 */
+  isolation: isolate;
   border-radius: var(--radius-md);
   background: var(--auth-field-background);
   transition: background-color 0.18s ease;
