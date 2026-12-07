@@ -11,7 +11,7 @@ import { uploadFailureResponse } from "@/features/reports/upload/upload-errors";
 // 请求：multipart 表单，字段与网页上传一致
 //   title*(≤20 字) date*(YYYY-MM-DD) tag(≤6 字) tagColor(色板值)
 //   description(≤200 字) keywords(≤50 字) file*(HTML 或 zip，≤50 MB)
-// 响应：{ ok: true, slug }；错误 { error } + 状态码
+// 响应：{ ok: true, slug, versionNumber, snapshotId, contentSha256 }；错误 { error } + 状态码
 //
 // 上传业务与网页端共用 features/reports/upload/（同一套校验/配额/锁）
 
@@ -52,7 +52,13 @@ export async function POST(req: Request) {
     if (!result.ok) {
       return uploadFailureResponse(result);
     }
-    return Response.json({ ok: true, slug: result.slug });
+    return Response.json({
+      ok: true,
+      slug: result.slug,
+      versionNumber: result.versionNumber,
+      snapshotId: result.snapshotId,
+      contentSha256: result.contentSha256,
+    });
   } finally {
     await cleanup();
   }

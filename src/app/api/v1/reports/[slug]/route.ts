@@ -11,7 +11,7 @@ import { uploadFailureResponse } from "@/features/reports/upload/upload-errors";
 // ── 开放 API：替换/更新已上传的报告 ──
 // 认证与限速同 POST /api/v1/reports
 // 请求：multipart 表单；file 可选（不传只改元信息）
-// 响应：{ ok: true }；错误 { error } + 状态码
+// 响应：替换文件返回 { ok: true, slug, versionNumber, snapshotId, contentSha256 }，仅改元信息返回 { ok: true }；错误 { error } + 状态码
 
 const REQ_LIMIT = 30;
 const REQ_WINDOW_MS = 60 * 1000;
@@ -62,7 +62,13 @@ export async function PATCH(
       if (!result.ok) {
         return uploadFailureResponse(result);
       }
-      return Response.json({ ok: true });
+      return Response.json({
+        ok: true,
+        slug: result.slug,
+        versionNumber: result.versionNumber,
+        snapshotId: result.snapshotId,
+        contentSha256: result.contentSha256,
+      });
     }
 
     const result = await updateReportMeta(user.id, slug, meta);

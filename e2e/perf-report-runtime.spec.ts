@@ -10,7 +10,7 @@ import {
 import { generateShareToken } from "@/features/sharing/report-share";
 import {
   copyReportFixture,
-  PLATFORM_REPORT_FIXTURES,
+  REPORT_RUNTIME_FIXTURES,
 } from "./support/report-fixtures";
 
 // ── 报告运行时性能测量专用（PERF_RUN=1 才运行）──
@@ -108,12 +108,12 @@ test.beforeAll(async ({ browser }) => {
 
   await installReport(
     fixture.reportA,
-    PLATFORM_REPORT_FIXTURES.reportA,
+    REPORT_RUNTIME_FIXTURES.reportA,
     fixture.reportA.title,
   );
   await installReport(
     fixture.reportB,
-    PLATFORM_REPORT_FIXTURES.reportB,
+    REPORT_RUNTIME_FIXTURES.reportB,
     fixture.reportB.title,
   );
 
@@ -271,7 +271,7 @@ test("场景 A-E：报告运行时性能测量", async () => {
 
   // ── 场景 A：冷缓存第一次打开报告 A ──
   const reportA = await openReport(page, fixture.reportA.token, fixture.reportA.title);
-  await waitCharts(reportA, 4);
+  await waitCharts(reportA, 2);
   await page.waitForLoadState("load");
   await page.waitForTimeout(2_000);
   const metricsA = await collectMetrics(reportA);
@@ -321,7 +321,7 @@ test("场景 A-E：报告运行时性能测量", async () => {
   const pageB = await fixture.context!.newPage();
   trackRequests(pageB);
   const reportB = await openReport(pageB, fixture.reportB.token, fixture.reportB.title);
-  await waitCharts(reportB, 3);
+  await waitCharts(reportB, 2);
   await pageB.waitForLoadState("load");
   await pageB.waitForTimeout(1_500);
   const metricsB = await collectMetrics(reportB);
@@ -335,7 +335,7 @@ test("场景 A-E：报告运行时性能测量", async () => {
   // ── 场景 C：返回报告 A（同会话第三页）──
   const pageC = await fixture.context!.newPage();
   const reportC = await openReport(pageC, fixture.reportA.token, fixture.reportA.title);
-  await waitCharts(reportC, 4);
+  await waitCharts(reportC, 2);
   await pageC.waitForLoadState("load");
   await pageC.waitForTimeout(1_500);
   const metricsC = await collectMetrics(reportC);

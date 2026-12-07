@@ -53,7 +53,6 @@ tmp/
 
 # 运行时用户数据由 REPORTS_DATA_DIR 指向 checkout 外部目录，不进 Git。
 /reports/*
-!/reports/_shared/
 !/reports/demo-templates/
 # 汇报制作源文件、上传台账与内部运维手册仅保留在本地。
 /workshop/

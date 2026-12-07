@@ -15,8 +15,9 @@
   - 任一端修改汇报后，先更新受影响的运行文件，再按运行文件清单在修改端重建该份汇报的 `report.zip`，无需等到上线。
   - 同步汇报后，接收端用同步后的文件重新生成对应的 `report.zip`。
   - 两端均须核对 ZIP CRC、条目清单及全部条目的 SHA-256，确认与各自工作区的运行文件一致后再替换旧包。同步完成时，两端受影响汇报的条目清单及内容 SHA-256 须一致。
-- **[MUST] 上传包在 Mac 重新生成**。发布前按运行文件清单重建 `report.zip` 并完成上述校验。包内排除 `source/`、隐藏文件、历史打包产物与 ECharts 副本。
+- **[MUST] 上传包在 Mac 重新生成**。发布前按运行文件清单重建 `report.zip` 并完成上述校验。包内须自包含汇报运行的全部相对路径依赖（含 `./assets/echarts.min.js` 及配套 `echarts.min.js.LICENSE.txt`、`echarts.min.js.NOTICE.txt`、3Dmol 及其 LICENSE、离线数据 `.js` 模块等），排除 `source/`、隐藏文件与历史打包产物；严禁任何入口或附页 HTML 引用已下线的 `/platform/` 路径（服务端上传校验会扫描全部 HTML 并直接拦截）。
 - **[MUST] 压缩包硬限额**：ZIP ≤ `50 MB`，解压后 ≤ `100 MB`，文件数 ≤ `50`，目录深度 ≤ `5`（仅含必要文件项，主入口为根目录 `report.html`）。
+- **[MUST] 快照版本标识（最新快照机制）**：服务端与 Mac 端均不保留历史文件版本。新建（`POST`）与存量汇报首次按快照流程替换文件（`PATCH` 携带 `file`）均建立 `v1`，后续替换文件逐次递增版本号，仅改元信息时保持版本号。每次发布文件时分配全局唯一的 Git 风格短十六进制 `snapshotId` 并写入规范化文件树 `contentSha256`。API 响应返回 `{ ok: true, slug, versionNumber, snapshotId, contentSha256 }`。分享链接与分享面板下载的离线 ZIP 实时流式打包当前最新目录，命名为 `{当前最新标题}_v{versionNumber}.zip` 并附带平台保留快照清单 `surge-snapshot.json`（含 `title / slug / version / snapshotId / contentSha256 / publishedAt`，不与网页自带的 `manifest.json` 冲突）。
 
 ---
 
@@ -60,4 +61,4 @@ curl -s -X PATCH "$SURGE_REPORTS_API/<slug>" -H "Authorization: Bearer $SURGE_AP
 - **[MUST] 发布后两步验证（缺一不可）**：
   1. **内容验证**：登录获取会话 → 访问 `/view/<slug>` 提取报告能力 URL → 拉取 `report.html` 确认 `200` 且包含本次特征标题/改动。
   2. **元数据验证**：确认项目卡片渲染的标题、标签、色板与简介无误。失败须立即重传或回滚。
-- **[MUST] 登记台账**：无论 POST/PATCH、成功/失败，一律在 本地台账 `workshop/upload.md` 追加记录，并同步更新对应日期目录 `.local/deploy.env` 中的 slug。
+- **[MUST] 登记台账**：无论 POST/PATCH、成功/失败，一律在 本地台账 `workshop/upload.md` 追加记录（含返回的 `versionNumber` / `snapshotId`），并同步更新对应日期目录 `.local/deploy.env` 中的 slug。

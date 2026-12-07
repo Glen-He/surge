@@ -14,7 +14,7 @@
 - **[MUST] `src/app/` 只做交付适配**：
   - `page.tsx` 只负责路由入口与 Server Component 组合。
   - `route.ts` 只负责解析 HTTP 输入、获取会话、调用 feature use case、将结构化结果映射为 HTTP 响应；业务事务、配额、授权、邮件场景与 SQL 一律归属对应 feature。
-  - 仅 health、平台静态资源与经能力校验的文件流等 framework / infrastructure 端点可直连底层设施，并须在架构检查白名单中最小化逐项登记。
+  - 仅 health 与经能力校验的文件流等 framework / infrastructure 端点可直连底层设施，并须在架构检查白名单中最小化逐项登记。
 - **[MUST] 业务按 feature 内聚存放**：
   - 领域规则、use case、数据访问、UI、CSS 与单元测试就近放在 `src/features/<feature>/`。
   - 纯技术能力（数据库连接池、迁移执行器、日志、SMTP transport、邮件基础渲染器）放在 `src/infrastructure/`，不得包含具体业务文案或业务场景表。

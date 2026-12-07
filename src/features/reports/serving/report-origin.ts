@@ -41,6 +41,13 @@ export function reportDocumentUrl(capability: string): string {
   ).href;
 }
 
+export function reportSnapshotDownloadUrl(capability: string): string {
+  return new URL(
+    `/report/${encodeURIComponent(capability)}/download`,
+    reportsOrigin(),
+  ).href;
+}
+
 /** 从可信反代头还原浏览器实际访问的 origin。 */
 export function requestOrigin(req: Request): string {
   const requestUrl = new URL(req.url);

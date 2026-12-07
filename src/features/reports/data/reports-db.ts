@@ -34,6 +34,10 @@ export type DbReport = {
   slug: string;
   revision_id: string;
   capability_epoch: number;
+  version_number: number;
+  snapshot_id: string;
+  content_sha256: string | null;
+  published_at: Date;
   title: string;
   date: string;
   tag: string;

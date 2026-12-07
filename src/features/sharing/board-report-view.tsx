@@ -9,7 +9,10 @@ import { ReportFrame } from "@/features/reports/viewer/report-frame";
 import { SharePasswordGate } from "@/features/sharing/share-password-gate";
 import { boardUnlockCookieName, findPublicBoardReport, verifyBoardUnlockProof } from "@/features/sharing/public-share-board";
 import { issueCapability, reportBridgeToken } from "@/features/reports/report-capability";
-import { reportDocumentUrl } from "@/features/reports/serving/report-origin";
+import {
+  reportDocumentUrl,
+  reportSnapshotDownloadUrl,
+} from "@/features/reports/serving/report-origin";
 import { getOptionalSession } from "@/features/session/session";
 import { IconChevronLeft, IconClose } from "@/shared/ui/icons";
 
@@ -76,6 +79,8 @@ export async function BoardReportView({ token, itemId, landing = false }: {
         src={reportDocumentUrl(capability)}
         title={found.reportTitle}
         bridgeToken={reportBridgeToken(capability)}
+        downloadUrl={reportSnapshotDownloadUrl(capability)}
+        downloadTitle={`下载当前版本离线包（v${found.versionNumber} · ${found.snapshotId}）`}
       />
     </main>
   );

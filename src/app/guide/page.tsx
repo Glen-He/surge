@@ -36,9 +36,9 @@ const PROMPT = `请根据我提供的工作材料，制作一份可上传到汇�
 3. 多文件上传时需打包为 zip，report.html 必须位于 zip 根目录，不要把外层文件夹整体压入包内。
 
 四、运行环境与资源边界
-1. 支持 HTML、CSS、JavaScript、Canvas、SVG、WebGL、相对路径 fetch、包内音视频与 PDF、下载、由用户点击触发的 HTTPS 新标签页外链（target="_blank" rel="noopener noreferrer"），以及 Blob Worker。
-2. 页面运行在隔离沙箱中，不要依赖 Cookie、localStorage、IndexedDB、Service Worker、主站 API、顶层跳转或设备权限；交互状态保存在内存或 DOM 中。
-3. 只能加载汇报包内资源，禁止调用外部 API、CDN，禁止加载外链图片、字体、音视频或 iframe；所需图表库、样式与媒体文件须随汇报一并打包。
+1. 支持 HTML、CSS、JavaScript、Canvas、SVG、WebGL、包内音视频与 PDF、下载、由用户点击触发的 HTTPS 新标签页外链（target="_blank" rel="noopener noreferrer"），以及 Blob Worker。
+2. 页面需同时兼容在线隔离沙箱与分享下载后的本地离线双击（file://）打开：不要依赖 Cookie、localStorage、IndexedDB、Service Worker、主站 API、顶层跳转或设备权限；交互状态保存在内存或 DOM 中；大数据集请使用相对路径 <script> 数据文件（而非会在 file:// 下被浏览器拦截的 fetch() 本地 JSON）。
+3. 只能加载汇报包内资源，禁止调用外部 API、CDN，禁止加载外链图片、字体、音视频或 iframe；所需图表库、样式与媒体文件须随汇报一并打包并使用相对路径引用。
 4. 表单仅用于页内交互时须用 JavaScript 阻止默认提交。
 
 五、图表与媒体建议
@@ -47,7 +47,7 @@ const PROMPT = `请根据我提供的工作材料，制作一份可上传到汇�
 3. 视频优先使用 MP4（H.264 + AAC），建议设置 poster 与 preload="metadata"。
 
 六、交付检查与上传限额
-1. 确认 report.html 可正常打开，包内相对路径全部有效，交互可用，核心数据与原始材料一致。
+1. 确认 report.html 直接双击本地打开（file://）即可完整呈现，包内相对路径全部有效，图表与交互可用，核心数据与原始材料一致。
 2. 限额：单次上传 HTML 或 zip 不超过 50MB、解压总大小不超过 100MB、文件总数不超过 50 个、目录深度不超过 5 层；单账号总存储上限 2GB（游客 1GB）。`;
 
 const ICON_BACK = <IconChevronLeft className="h-[15px] w-[15px]" />;
@@ -239,7 +239,7 @@ function GuideContent() {
             />
             <UsageNode
               t="分享"
-              d="右上角「分享」可把汇报加入一个或多个分享面板，也可生成带 4 位提取码和有效期的分享链接；复制的链接已自带提取码，对方打开后自动验证、无需登录，所有授权集中在「分享管理」。"
+              d="右上角「分享」可把汇报加入一个或多个分享面板，也可生成带 4 位提取码和有效期的分享链接；对方打开后无需登录，且可直接下载当前版本的离线 ZIP 包留存，所有授权集中在「分享管理」。"
             />
             <UsageNode
               t="编辑"

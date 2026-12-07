@@ -30,10 +30,22 @@ import {
   MAX_ZIP_BYTES,
 } from "../storage/storage-limits";
 import {
+  computeDirectoryContentSha256,
+  findPlatformAssetReferenceFile,
+  generateSnapshotId,
+  isSnapshotIdUniqueViolation,
+  listSnapshotFiles,
+} from "../storage/report-snapshot";
+import { removeArtifactDirWhenIdle } from "../storage/artifact-leases";
+import {
   validateReportMeta,
   type ReportMeta,
 } from "./validate-report-meta";
-import { uploadFailure, type UploadFailure } from "@/features/reports/upload/upload-errors";
+import {
+  UploadError,
+  uploadFailure,
+  type UploadFailure,
+} from "@/features/reports/upload/upload-errors";
 
 // ── 报告上传核心（新建 + 替换）──
 // 网页端（/api/reports*，会话认证）与开放 API（/api/v1/reports*，令牌认证）
@@ -43,8 +55,16 @@ import { uploadFailure, type UploadFailure } from "@/features/reports/upload/upl
 export type UploadFile = { name: string; type: string; path: string; size: number };
 
 export type UploadResult =
-  | { ok: true; slug: string }
+  | {
+      ok: true;
+      slug: string;
+      versionNumber: number;
+      snapshotId: string;
+      contentSha256: string;
+    }
   | UploadFailure;
+
+const MAX_SNAPSHOT_ID_ATTEMPTS = 4;
 
 /** 单 HTML 上传识别（文件名/类型，与前端 fileKind 同规则） */
 function isHtmlUpload(file: { name: string; type: string }): boolean {
@@ -96,7 +116,7 @@ async function stageReportPayload(
   userId: string,
   storageKey: string,
   file: UploadFile,
-): Promise<{ tmp: string; projectBytes: number }> {
+): Promise<{ tmp: string; projectBytes: number; contentSha256: string }> {
   await fs.mkdir(REPORT_DATA_DIR, { recursive: true });
   await ensureStorageHeadroom(REPORT_DATA_DIR, MAX_PROJECT_BYTES);
   const stagingDir = reportStagingDir(userId);
@@ -104,8 +124,9 @@ async function stageReportPayload(
   await fs.mkdir(tmp, { recursive: true });
   try {
     let projectBytes: number;
+    const entryPath = path.join(tmp, "report.html");
     if (isHtmlUpload(file)) {
-      await fs.copyFile(file.path, path.join(tmp, "report.html"));
+      await fs.copyFile(file.path, entryPath);
       projectBytes = file.size;
     } else {
       const result = await unzipStream(file.path, tmp, {
@@ -114,10 +135,18 @@ async function stageReportPayload(
         maxDepth: MAX_DEPTH,
       });
       projectBytes = result.totalBytes;
-      await fs.access(path.join(tmp, "report.html"));
+      await fs.access(entryPath);
     }
     if (projectBytes <= 0) throw new Error("project payload is empty");
-    return { tmp, projectBytes };
+    const files = await listSnapshotFiles(tmp);
+    const forbiddenHtml = await findPlatformAssetReferenceFile(files);
+    if (forbiddenHtml) {
+      throw new UploadError("UPLOAD_PLATFORM_ASSET_FORBIDDEN", {
+        path: forbiddenHtml,
+      });
+    }
+    const contentSha256 = await computeDirectoryContentSha256(tmp, files);
+    return { tmp, projectBytes, contentSha256 };
   } catch (error) {
     await fs.rm(tmp, { recursive: true, force: true }).catch((cleanupError) => {
       logger.warn(
@@ -148,10 +177,13 @@ export async function createReport(
 
   const slug = `r_${randomUUID().slice(0, 8)}`;
   const storageKey = newReportStorageKey();
-  let staged: { tmp: string; projectBytes: number };
+  let staged: { tmp: string; projectBytes: number; contentSha256: string };
   try {
     staged = await stageReportPayload(userId, storageKey, file);
   } catch (err) {
+    if (err instanceof UploadError) {
+      return err.toFailure();
+    }
     if (err instanceof UnzipLimitError) {
       return err.toFailure();
     }
@@ -208,6 +240,7 @@ export async function createReport(
         return uploadFailure("SAVE_FAILED");
       }
 
+      let snapshotId = "";
       try {
         // 日期是第一排序键；新项目追加到同一天已有项目之后，之后可拖动调整。
         const maxRow = await client.query<{ m: number }>(
@@ -216,15 +249,38 @@ export async function createReport(
           [userId, meta.date],
         );
         const sortOrder = Number(maxRow.rows[0]?.m ?? -1) + 1;
-        await client.query(
-          `INSERT INTO reports (id, user_id, slug, revision_id, title, date, tag, tag_color, description, keywords, sort_order, size_bytes, storage_key, display_mode)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-          [
-            randomUUID(), userId, slug, newRevisionId(), meta.title, meta.date,
-            meta.tag, meta.tagColor, meta.description, meta.keywords,
-            sortOrder, staged.projectBytes, storageKey, meta.displayMode ?? "frame",
-          ],
-        );
+        const reportId = randomUUID();
+        const revisionId = newRevisionId();
+        let inserted = false;
+        for (let attempt = 0; attempt < MAX_SNAPSHOT_ID_ATTEMPTS; attempt += 1) {
+          snapshotId = generateSnapshotId(staged.contentSha256, attempt);
+          try {
+            await client.query(
+              `INSERT INTO reports (
+                 id, user_id, slug, revision_id, title, date, tag, tag_color,
+                 description, keywords, sort_order, size_bytes, storage_key,
+                 display_mode, version_number, snapshot_id, content_sha256, published_at
+               )
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 1, $15, $16, NOW())`,
+              [
+                reportId, userId, slug, revisionId, meta.title, meta.date,
+                meta.tag, meta.tagColor, meta.description, meta.keywords,
+                sortOrder, staged.projectBytes, storageKey, meta.displayMode ?? "frame",
+                snapshotId, staged.contentSha256,
+              ],
+            );
+            inserted = true;
+            break;
+          } catch (error) {
+            if (isSnapshotIdUniqueViolation(error) && attempt + 1 < MAX_SNAPSHOT_ID_ATTEMPTS) {
+              continue;
+            }
+            throw error;
+          }
+        }
+        if (!inserted) {
+          throw new Error("failed to allocate unique snapshot id");
+        }
       } catch {
         await fs.rm(dir, { recursive: true, force: true }).catch((error) => {
           logger.warn(
@@ -237,7 +293,13 @@ export async function createReport(
         return uploadFailure("SAVE_FAILED");
       }
 
-      return { ok: true, slug };
+      return {
+        ok: true,
+        slug,
+        versionNumber: 1,
+        snapshotId,
+        contentSha256: staged.contentSha256,
+      };
     });
   } finally {
     await fs.rm(staged.tmp, { recursive: true, force: true }).catch((error) => {
@@ -273,10 +335,13 @@ export async function replaceReportFile(
   }
   const storageKey = newReportStorageKey();
   const newDir = reportArtifactDir(userId, storageKey);
-  let staged: { tmp: string; projectBytes: number };
+  let staged: { tmp: string; projectBytes: number; contentSha256: string };
   try {
     staged = await stageReportPayload(userId, storageKey, file);
   } catch (err) {
+    if (err instanceof UploadError) {
+      return err.toFailure();
+    }
     if (err instanceof UnzipLimitError) {
       return err.toFailure();
     }
@@ -332,37 +397,83 @@ export async function replaceReportFile(
       }
 
       // 新字节写入独立不可变目录；单行 UPDATE 同时原子轮换 capability
-      // revision 与存储指针。
+      // revision、版本号、snapshot_id 与存储指针。迁移前的汇报尚无文件树摘要，
+      // 首次按快照流程替换时建立 v1，保留原有 slug 和分享关系。
+      let snapshotId = "";
+      let versionNumber = 0;
       try {
-        const updated = meta
-          ? await client.query(
-              `UPDATE reports
-               SET revision_id = $1, title = $2, date = $3, tag = $4,
-                   tag_color = $5, description = $6, keywords = $7,
-                   sort_order = $8, size_bytes = $9,
-                   template_key = NULL, storage_key = $10,
-                   display_mode = COALESCE($13, display_mode)
-               WHERE user_id = $11 AND slug = $12`,
-              [
-                newRevisionId(),
-                meta.title,
-                meta.date,
-                meta.tag,
-                meta.tagColor,
-                meta.description,
-                meta.keywords,
-                nextSortOrder, staged.projectBytes, storageKey, userId, slug, meta.displayMode ?? null,
-              ],
-            )
-          : await client.query(
-              `UPDATE reports
-               SET revision_id = $1, size_bytes = $2, template_key = NULL,
-                   storage_key = $3
-               WHERE user_id = $4 AND slug = $5`,
-              [newRevisionId(), staged.projectBytes, storageKey, userId, slug],
-            );
-        if (updated.rowCount !== 1) {
-          throw new Error("report disappeared while rotating revision");
+        const revisionId = newRevisionId();
+        let rotated = false;
+        for (let attempt = 0; attempt < MAX_SNAPSHOT_ID_ATTEMPTS; attempt += 1) {
+          snapshotId = generateSnapshotId(staged.contentSha256, attempt);
+          try {
+            const updated = meta
+              ? await client.query<{ version_number: number }>(
+                  `UPDATE reports
+                   SET revision_id = $1, title = $2, date = $3, tag = $4,
+                       tag_color = $5, description = $6, keywords = $7,
+                       sort_order = $8, size_bytes = $9,
+                       template_key = NULL, storage_key = $10,
+                       display_mode = COALESCE($13, display_mode),
+                       version_number = CASE WHEN content_sha256 IS NULL THEN 1 ELSE version_number + 1 END,
+                       snapshot_id = $14,
+                       content_sha256 = $15,
+                       published_at = NOW()
+                   WHERE user_id = $11 AND slug = $12
+                   RETURNING version_number`,
+                  [
+                    revisionId,
+                    meta.title,
+                    meta.date,
+                    meta.tag,
+                    meta.tagColor,
+                    meta.description,
+                    meta.keywords,
+                    nextSortOrder,
+                    staged.projectBytes,
+                    storageKey,
+                    userId,
+                    slug,
+                    meta.displayMode ?? null,
+                    snapshotId,
+                    staged.contentSha256,
+                  ],
+                )
+              : await client.query<{ version_number: number }>(
+                  `UPDATE reports
+                   SET revision_id = $1, size_bytes = $2, template_key = NULL,
+                       storage_key = $3,
+                       version_number = CASE WHEN content_sha256 IS NULL THEN 1 ELSE version_number + 1 END,
+                       snapshot_id = $6,
+                       content_sha256 = $7,
+                       published_at = NOW()
+                   WHERE user_id = $4 AND slug = $5
+                   RETURNING version_number`,
+                  [
+                    revisionId,
+                    staged.projectBytes,
+                    storageKey,
+                    userId,
+                    slug,
+                    snapshotId,
+                    staged.contentSha256,
+                  ],
+                );
+            if (updated.rowCount !== 1 || !updated.rows[0]) {
+              throw new Error("report disappeared while rotating revision");
+            }
+            versionNumber = updated.rows[0].version_number;
+            rotated = true;
+            break;
+          } catch (error) {
+            if (isSnapshotIdUniqueViolation(error) && attempt + 1 < MAX_SNAPSHOT_ID_ATTEMPTS) {
+              continue;
+            }
+            throw error;
+          }
+        }
+        if (!rotated) {
+          throw new Error("failed to allocate unique snapshot id");
         }
       } catch (err) {
         logger.error("upload", "failed to rotate report storage pointer", err as Error);
@@ -375,19 +486,23 @@ export async function replaceReportFile(
           userId,
           storageKey: current.rows[0].storage_key,
         });
-        await fs.rm(oldDir, { recursive: true, force: true, maxRetries: 3 }).catch(
-          (error) => {
-            logger.warn(
-              "upload",
-              "old report revision left for background cleanup",
-              error as Error,
-              { userId, slug },
-            );
-          },
-        );
+        await removeArtifactDirWhenIdle(oldDir, (error) => {
+          logger.warn(
+            "upload",
+            "old report revision left for background cleanup",
+            error as Error,
+            { userId, slug },
+          );
+        });
       }
 
-      return { ok: true, slug };
+      return {
+        ok: true,
+        slug,
+        versionNumber,
+        snapshotId,
+        contentSha256: staged.contentSha256,
+      };
     });
   } finally {
     await fs.rm(staged.tmp, { recursive: true, force: true }).catch((error) => {

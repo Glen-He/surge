@@ -28,7 +28,13 @@ export async function POST(req: Request) {
     if (!result.ok) {
       return uploadFailureResponse(result);
     }
-    return Response.json({ ok: true, slug: result.slug });
+    return Response.json({
+      ok: true,
+      slug: result.slug,
+      versionNumber: result.versionNumber,
+      snapshotId: result.snapshotId,
+      contentSha256: result.contentSha256,
+    });
   } finally {
     await cleanup();
   }

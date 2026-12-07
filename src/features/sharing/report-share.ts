@@ -430,6 +430,8 @@ export interface ValidShare {
   reportId: string;
   revisionId: string; // 报告内容世代（签发 capability 用）
   capabilityEpoch: number; // capability 纪元（签发 capability 用）
+  versionNumber: number; // 当前快照版本号（v1, v2...）
+  snapshotId: string; // 当前快照短 ID
 }
 
 /** token → 有效分享（存在 + 未暂停 + 未过期）；无效返回 null */
@@ -444,10 +446,13 @@ export async function findValidShare(
       report_title: string;
       revision_id: string;
       capability_epoch: number;
+      version_number: number;
+      snapshot_id: string;
     }
   >(
     `SELECT s.*, r.user_id AS owner_id, r.title AS report_title,
-            r.revision_id, r.capability_epoch, r.display_mode
+            r.revision_id, r.capability_epoch, r.display_mode,
+            r.version_number, r.snapshot_id
      FROM report_shares s
      JOIN reports r ON r.id = s.report_id
      WHERE s.token_hash = $1 LIMIT 1`,
@@ -464,6 +469,8 @@ export async function findValidShare(
     report_title,
     revision_id,
     capability_epoch,
+    version_number,
+    snapshot_id,
     ...storedShare
   } = row;
   const share = revealShare(storedShare);
@@ -475,6 +482,8 @@ export async function findValidShare(
     reportId: share.report_id,
     revisionId: revision_id,
     capabilityEpoch: capability_epoch,
+    versionNumber: version_number,
+    snapshotId: snapshot_id,
   };
 }
 

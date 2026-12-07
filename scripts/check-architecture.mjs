@@ -10,7 +10,6 @@ const SOURCE_FILE = /\.(?:ts|tsx|mts)$/;
 const TEST_FILE = /\.(?:test|spec)\.(?:ts|tsx|mts)$/;
 const ROUTE_INFRASTRUCTURE_ALLOWLIST = new Set([
   "src/app/api/health/route.ts",
-  "src/app/platform/[file]/route.ts",
   "src/app/report/[cap]/[...path]/route.ts",
 ]);
 const FORBIDDEN_SOURCE_DIRECTORIES = ["lib", "components", "actions"];

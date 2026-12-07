@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import yazl from "yazl";
 
 const mocked = vi.hoisted(() => {
   process.env.REPORTS_DATA_DIR = "/tmp/surge-report-upload-atomic-tests";
@@ -97,12 +98,12 @@ describe("不可变报告替换", () => {
     ]);
   });
 
-  it("成功切换后只保留数据库指向的新版本", async () => {
+  it("成功切换后只保留数据库指向的新版本并返回快照元数据", async () => {
     let storageKey = "";
     baseQueries(() => {
       const call = mocked.query.mock.calls.at(-1);
       storageKey = String(call?.[1]?.[2]);
-      return { rows: [], rowCount: 1 };
+      return { rows: [{ version_number: 2 }], rowCount: 1 };
     });
 
     const result = await replaceReportFile(userId, slug, {
@@ -113,11 +114,77 @@ describe("不可变报告替换", () => {
     });
 
     expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.versionNumber).toBe(2);
+      expect(result.snapshotId).toMatch(/^[0-9a-f]{8}$/);
+      expect(result.contentSha256).toMatch(/^[0-9a-f]{64}$/);
+    }
     await expect(
       fs.access(reportArtifactDir(userId, oldStorageKey)),
     ).rejects.toThrow();
     await expect(
       fs.readFile(path.join(reportArtifactDir(userId, storageKey), "report.html"), "utf8"),
     ).resolves.toBe("new");
+  });
+
+  it("拒绝引用已下线 /platform/ 公共资源的 HTML 并保持旧文件不动", async () => {
+    await fs.writeFile(
+      uploadPath,
+      '<script defer src="/platform/echarts.42f8329d989b6f65.min.js"></script>',
+    );
+
+    const result = await replaceReportFile(userId, slug, {
+      name: "report.html",
+      type: "text/html",
+      path: uploadPath,
+      size: 72,
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      code: "UPLOAD_PLATFORM_ASSET_FORBIDDEN",
+      params: { path: "report.html" },
+    });
+    expect(mocked.query).not.toHaveBeenCalled();
+    await expect(
+      fs.readFile(
+        path.join(reportArtifactDir(userId, oldStorageKey), "report.html"),
+        "utf8",
+      ),
+    ).resolves.toBe("old");
+  });
+
+  it("拒绝 ZIP 附页（如 evidence.html）引用已下线 /platform/ 资源并指出具体文件", async () => {
+    const zipPath = path.join(REPORT_DATA_DIR, "with-bad-subpage.zip");
+    await new Promise<void>((resolve, reject) => {
+      const zip = new yazl.ZipFile();
+      zip.addBuffer(Buffer.from("<html><body>ok</body></html>"), "report.html");
+      zip.addBuffer(
+        Buffer.from('<script defer src="/platform/echarts.min.js"></script>'),
+        "evidence.html",
+      );
+      zip.end();
+      const chunks: Buffer[] = [];
+      zip.outputStream.on("data", (c: Buffer) => chunks.push(c));
+      zip.outputStream.on("error", reject);
+      zip.outputStream.on("end", () => {
+        void fs.writeFile(zipPath, Buffer.concat(chunks)).then(resolve, reject);
+      });
+    });
+    const stat = await fs.stat(zipPath);
+
+    const result = await replaceReportFile(userId, slug, {
+      name: "report.zip",
+      type: "application/zip",
+      path: zipPath,
+      size: stat.size,
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      code: "UPLOAD_PLATFORM_ASSET_FORBIDDEN",
+      params: { path: "evidence.html" },
+    });
+    expect(mocked.query).not.toHaveBeenCalled();
   });
 });

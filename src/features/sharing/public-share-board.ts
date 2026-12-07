@@ -34,6 +34,8 @@ export type PublicBoardReport = {
   reportTitle: string;
   revisionId: string;
   capabilityEpoch: number;
+  versionNumber: number;
+  snapshotId: string;
 };
 
 export function boardUnlockCookieName(token: string): string {
@@ -135,11 +137,14 @@ export async function findPublicBoardReport(
     report_title: string;
     revision_id: string;
     capability_epoch: number;
+    version_number: number;
+    snapshot_id: string;
   }>(
     `SELECT i.access_id AS membership_access_id, b.id AS board_id, b.user_id AS board_owner_id, b.title AS board_title,
             b.password_hash, b.access_epoch, b.expires_at,
             r.id AS report_id, r.title AS report_title,
-            r.revision_id, r.capability_epoch, r.display_mode
+            r.revision_id, r.capability_epoch, r.display_mode,
+            r.version_number, r.snapshot_id
        FROM share_boards b
        JOIN share_board_items i ON i.board_id = b.id
        JOIN reports r ON r.id = i.report_id
@@ -164,6 +169,8 @@ export async function findPublicBoardReport(
     reportTitle: row.report_title,
     revisionId: row.revision_id,
     capabilityEpoch: row.capability_epoch,
+    versionNumber: row.version_number,
+    snapshotId: row.snapshot_id,
   };
 }
 

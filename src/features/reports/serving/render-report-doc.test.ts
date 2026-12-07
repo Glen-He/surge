@@ -3,6 +3,7 @@ import { reportDocCsp, renderReportDoc } from "@/features/reports/serving/render
 import {
   applicationOrigin,
   reportDocumentUrl,
+  reportSnapshotDownloadUrl,
   reportsOrigin,
   requestOrigin,
 } from "@/features/reports/serving/report-origin";
@@ -35,8 +36,9 @@ describe("reportDocCsp", () => {
       "worker-src https://reports.example/report/CAP123/ blob:",
     );
     expect(csp).toContain(
-      "script-src 'unsafe-inline' 'unsafe-eval' https://reports.example/report/CAP123/",
+      "script-src 'unsafe-inline' 'unsafe-eval' https://reports.example/report/CAP123/;",
     );
+    expect(csp).not.toContain("/platform/");
     // 不允许整站 origin（收紧到 /report/<cap>/ 命名空间）
     expect(csp).not.toContain("img-src https://reports.example ");
     expect(csp).toContain("img-src https://reports.example/report/CAP123/ data: blob:");
@@ -73,6 +75,9 @@ describe("报告内容域", () => {
     expect(reportsOrigin()).toBe("https://reports.example");
     expect(reportDocumentUrl("CAP.123")).toBe(
       "https://reports.example/report/CAP.123/report.html",
+    );
+    expect(reportSnapshotDownloadUrl("CAP.123")).toBe(
+      "https://reports.example/report/CAP.123/download",
     );
   });
 
@@ -243,6 +248,7 @@ describe("renderReportDoc", () => {
     expect(out).toContain("event.isTrusted");
     expect(out).toContain("document.currentScript");
     expect(out).toContain("bridgeToken:bridgeToken");
+    expect(out).toContain('action("download","下载",downloadTitle)');
   });
 
   it("在报告脚本之前注入 PDF 桥接，拦截下载链接与 iframe 预览", () => {

@@ -104,8 +104,7 @@ export async function GET(
   // 安全定位（读取阶段二次防御，不依赖上传阶段的检查）：
   // segment 级禁 . / .. / 空段只是前置过滤；真正的安全不变量是下方
   // resolve 后的目录包含检查——无论 URL 编码如何构造，最终用于文件系统
-  // 的路径必须严格位于报告根目录内。平台内置库不在此命名空间输出，
-  // 一律走 /platform/ 版本化 URL（见 features/reports/serving/platform-assets.ts）
+  // 的路径必须严格位于报告根目录内。所有报告脚本与数据均随报告自包含。
   if (segments.some((s) => !s || s === "." || s === "..")) return notFound();
   const rel = segments.join("/");
 

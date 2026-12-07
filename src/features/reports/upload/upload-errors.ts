@@ -12,6 +12,7 @@ export type UploadErrorParamsByCode = {
   META_DESCRIPTION_TOO_LONG: { max: number };
   FILE_TOO_LARGE: { max: number };
   UPLOAD_INVALID: undefined;
+  UPLOAD_PLATFORM_ASSET_FORBIDDEN: { path: string };
   ZIP_EMPTY_PATH: undefined;
   ZIP_PATH_INVALID: { path: string };
   ZIP_DEPTH_EXCEEDED: { max: number; path: string };
@@ -71,6 +72,8 @@ const COPY: UploadCopyTable = {
   META_DESCRIPTION_TOO_LONG: (p) => `简介最长 ${p.max} 字`,
   FILE_TOO_LARGE: (p) => `文件超过 ${p.max}MB 上限`,
   UPLOAD_INVALID: () => "文件无效或缺少 report.html（入口文件）",
+  UPLOAD_PLATFORM_ASSET_FORBIDDEN: (p) =>
+    `文件 ${p.path} 仍引用已下线的 /platform/ 公共资源，请将依赖脚本打包进 ./assets/ 目录后重新上传`,
   ZIP_EMPTY_PATH: () => "压缩包包含空路径或 NUL 字符",
   ZIP_PATH_INVALID: (p) => `检测到非法路径：${p.path}`,
   ZIP_DEPTH_EXCEEDED: (p) => `目录深度超过 ${p.max} 层上限：${p.path}`,
@@ -121,6 +124,7 @@ const STATUS: { [C in UploadErrorCode]: number } = {
   META_DESCRIPTION_TOO_LONG: 400,
   FILE_TOO_LARGE: 400,
   UPLOAD_INVALID: 400,
+  UPLOAD_PLATFORM_ASSET_FORBIDDEN: 400,
   ZIP_EMPTY_PATH: 400,
   ZIP_PATH_INVALID: 400,
   ZIP_DEPTH_EXCEEDED: 400,

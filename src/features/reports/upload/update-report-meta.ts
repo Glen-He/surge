@@ -3,19 +3,20 @@ import {
   validateReportMeta,
   type ReportMeta,
 } from "./validate-report-meta";
-import { uploadFailure } from "@/features/reports/upload/upload-errors";
-import type { UploadResult } from "./upload-report";
+import { uploadFailure, type UploadFailure } from "@/features/reports/upload/upload-errors";
+
+export type UpdateReportMetaResult = { ok: true; slug: string } | UploadFailure;
 
 /** 更新报告元信息（不含文件） */
 export async function updateReportMeta(
   userId: string,
   slug: string,
   meta: ReportMeta,
-): Promise<UploadResult> {
+): Promise<UpdateReportMetaResult> {
   const invalid = validateReportMeta(meta);
   if (invalid) return invalid;
   try {
-    return await withStorageLocks(userId, async (client): Promise<UploadResult> => {
+    return await withStorageLocks(userId, async (client): Promise<UpdateReportMetaResult> => {
       await client.query("BEGIN");
       try {
         const current = await client.query<{ date: string; sort_order: number | null }>(

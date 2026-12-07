@@ -2,9 +2,10 @@
 //
 // 架构：报告文件通过 /report/<cap>/ 虚拟目录原样输出（capability 即访问凭证，
 // 见 features/reports/report-capability.ts），浏览器按文档 URL 原生解析一切相对引用；
-// 平台公共库（echarts 等）由报告 HTML 直接以 /platform/<文件名> 引用
-//（见 features/reports/serving/platform-assets.ts）。平台不改写用户资源路径。本模块的后处理
-// 与路径无关：汇报展示剥离模板自带报告头、注入 PDF 桥接与滚动条样式；网页发布保持原文。
+// 汇报所需第三方脚本（echarts、3Dmol 等）全部自包含在 ./assets/ 目录内，
+// 确保分享下载的离线 ZIP 双击 report.html 即可完整运行。平台不改写用户资源路径。
+// 本模块的后处理与路径无关：汇报展示剥离模板自带报告头、注入 PDF/系统头桥接与
+// 滚动条样式；网页发布保持原文。
 
 import type { DisplayMode } from "@/features/reports/display-mode";
 import { REPORT_SANDBOX_TOKENS } from "@/features/reports/serving/report-security";
@@ -25,15 +26,10 @@ export function reportDocCsp(
   capBase: string,
   frameAncestor: string,
 ): string {
-  // 平台公共资源（echarts 等）与 capability 无关：报告 HTML 直接引用的
-  // /platform/ 版本化 URL 需要独立 script source。同样用路径前缀
-  // 收紧到 /platform/，不开放整个内容域 origin；该命名空间只可能输出
-  // manifest 白名单登记的公开库字节，不构成能力扩张。
-  const platformBase = `${new URL(capBase).origin}/platform/`;
   return [
     `sandbox ${REPORT_SANDBOX_TOKENS}`,
     "default-src 'none'",
-    `script-src 'unsafe-inline' 'unsafe-eval' ${capBase}/ ${platformBase}`,
+    `script-src 'unsafe-inline' 'unsafe-eval' ${capBase}/`,
     `style-src 'unsafe-inline' ${capBase}/`,
     `img-src ${capBase}/ data: blob:`,
     `font-src ${capBase}/ data:`,
@@ -69,11 +65,11 @@ function reportHeaderBridgeScript(bridgeToken: string): string {
   var root=host.attachShadow({mode:"open"});
   var configured=false;
   var style=document.createElement("style");
-  style.textContent=":host{display:block;width:100%;height:82px;min-height:82px;max-height:82px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}*{box-sizing:border-box}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:1280px;height:82px;margin:0 auto;padding:32px 0 10px}.title{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:32px;font-weight:700;line-height:1.15;letter-spacing:-.02em;color:var(--surge-text-primary)}.actions{display:flex;flex:0 0 auto;align-items:center;gap:10px;height:36px}.action{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border:1px solid var(--surge-border-subtle);border-radius:999px;background:var(--surge-surface);color:var(--surge-text-secondary);font:500 14px/1 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,color .15s ease}.action:hover{background:var(--surge-control-hover);color:var(--surge-text-primary)}.action:focus-visible{outline:2px solid var(--surge-accent);outline-offset:2px}.action svg{width:15px;height:15px}.meta{display:flex;height:36px;align-items:center;color:var(--surge-text-secondary);font-size:13px;white-space:nowrap}";
+  style.textContent=":host{display:block;width:100%;height:82px;min-height:82px;max-height:82px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}*{box-sizing:border-box}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:1280px;height:82px;margin:0 auto;padding:32px 0 10px}.title{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:32px;font-weight:700;line-height:1.15;letter-spacing:-.02em;color:var(--surge-text-primary)}.actions{display:flex;flex:0 0 auto;align-items:center;gap:10px;height:36px}.action{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border:1px solid var(--surge-border-subtle);border-radius:999px;background:var(--surge-surface);color:var(--surge-text-secondary);font:500 14px/1 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,color .15s ease}.action:hover{background:var(--surge-control-hover);color:var(--surge-text-primary)}.action:focus-visible{outline:2px solid var(--surge-accent);outline-offset:2px}.action svg{width:15px;height:15px}";
   root.appendChild(style);
-  function icon(kind){var box=document.createElementNS("http://www.w3.org/2000/svg","svg");box.setAttribute("viewBox","0 0 24 24");box.setAttribute("fill","none");box.setAttribute("stroke","currentColor");box.setAttribute("stroke-width",kind==="share"?"1.8":"2");box.setAttribute("stroke-linecap","round");box.setAttribute("stroke-linejoin","round");box.setAttribute("aria-hidden","true");box.innerHTML=kind==="share"?'<path d="M8.5 10H7a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3h-1.5"/><path d="M12 14.5V4.2"/><path d="M8.5 7.4 11.3 4.6a1 1 0 0 1 1.4 0l2.8 2.8"/>':'<path d="M14.5 6.5 9.7 11.3a1 1 0 0 0 0 1.4l4.8 4.8"/>';return box}
-  function action(kind,label){var button=document.createElement("button");button.type="button";button.className="action";button.appendChild(icon(kind));button.appendChild(document.createTextNode(label));button.addEventListener("click",function(event){if(!event.isTrusted)return;post({__surgeReportHeaderAction:{bridgeToken:bridgeToken,action:kind}},"*")});return button}
-  function render(config){if(!config||typeof config!=="object")return;var title=typeof config.title==="string"?config.title.slice(0,160):"";var meta=typeof config.meta==="string"?config.meta.slice(0,160):"";var back=typeof config.backLabel==="string"?config.backLabel.slice(0,24):"";var head=document.createElement("header");head.className="head";if(config.colors&&typeof config.colors==="object")["surface","control-hover","text-primary","text-secondary","accent","border-subtle"].forEach(function(name){var value=config.colors[name];if(typeof value==="string"&&CSS.supports("color",value))head.style.setProperty("--surge-"+name,value)});var heading=document.createElement("h1");heading.className="title";heading.textContent=title;head.appendChild(heading);var actions=document.createElement("div");actions.className="actions";if(config.share===true)actions.appendChild(action("share","分享"));if(back)actions.appendChild(action("back",back));if(!config.share&&!back&&meta){var info=document.createElement("span");info.className="meta";info.textContent=meta;actions.appendChild(info)}head.appendChild(actions);while(root.childNodes.length>1)root.removeChild(root.lastChild);root.appendChild(head);configured=true}
+  function icon(kind){var box=document.createElementNS("http://www.w3.org/2000/svg","svg");box.setAttribute("viewBox","0 0 24 24");box.setAttribute("fill","none");box.setAttribute("stroke","currentColor");box.setAttribute("stroke-width",kind==="back"?"2":"1.8");box.setAttribute("stroke-linecap","round");box.setAttribute("stroke-linejoin","round");box.setAttribute("aria-hidden","true");box.innerHTML=kind==="share"?'<path d="M8.5 10H7a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3h-1.5"/><path d="M12 14.5V4.2"/><path d="M8.5 7.4 11.3 4.6a1 1 0 0 1 1.4 0l2.8 2.8"/>':kind==="download"?'<path d="M8.5 10H7a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5a3 3 0 0 0-3-3h-1.5"/><path d="M12 4.2v10.3"/><path d="M8.5 11.6 11.3 14.4a1 1 0 0 0 1.4 0l2.8-2.8"/>':'<path d="M14.5 6.5 9.7 11.3a1 1 0 0 0 0 1.4l4.8 4.8"/>';return box}
+  function action(kind,label,tip){var button=document.createElement("button");button.type="button";button.className="action";button.dataset.action=kind;if(tip)button.title=tip;button.appendChild(icon(kind));button.appendChild(document.createTextNode(label));button.addEventListener("click",function(event){if(!event.isTrusted)return;post({__surgeReportHeaderAction:{bridgeToken:bridgeToken,action:kind}},"*")});return button}
+  function render(config){if(!config||typeof config!=="object")return;var title=typeof config.title==="string"?config.title.slice(0,160):"";var back=typeof config.backLabel==="string"?config.backLabel.slice(0,24):"";var downloadTitle=typeof config.downloadTitle==="string"?config.downloadTitle.slice(0,160):"";var head=document.createElement("header");head.className="head";if(config.colors&&typeof config.colors==="object")["surface","control-hover","text-primary","text-secondary","accent","border-subtle"].forEach(function(name){var value=config.colors[name];if(typeof value==="string"&&CSS.supports("color",value))head.style.setProperty("--surge-"+name,value)});var heading=document.createElement("h1");heading.className="title";heading.textContent=title;head.appendChild(heading);var actions=document.createElement("div");actions.className="actions";if(config.share===true)actions.appendChild(action("share","分享"));if(config.download===true)actions.appendChild(action("download","下载",downloadTitle));if(back)actions.appendChild(action("back",back));head.appendChild(actions);while(root.childNodes.length>1)root.removeChild(root.lastChild);root.appendChild(head);configured=true}
   window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;render(data&&data.__surgeReportHeaderConfig)});
   function ready(){if(!configured)post({__surgeReportHeaderReady:bridgeToken},"*")}
   ready();window.addEventListener("load",ready);setTimeout(ready,250);setTimeout(ready,1000)

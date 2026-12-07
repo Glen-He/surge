@@ -1,18 +1,19 @@
-import { promises as fs } from "fs";
 import { withStorageLocks } from "@/infrastructure/database/client";
 import { logger } from "@/infrastructure/logging/logger";
 import {
   assertSafeReportSlug,
   reportContentDir,
 } from "../storage/report-storage";
-import { uploadFailure } from "@/features/reports/upload/upload-errors";
-import type { UploadResult } from "./upload-report";
+import { removeArtifactDirWhenIdle } from "../storage/artifact-leases";
+import { uploadFailure, type UploadFailure } from "@/features/reports/upload/upload-errors";
+
+export type DeleteReportResult = { ok: true; slug: string } | UploadFailure;
 
 /** 先删数据库授权，再回收失去引用的物理字节 */
 export async function deleteReport(
   userId: string,
   slug: string,
-): Promise<UploadResult> {
+): Promise<DeleteReportResult> {
   try {
     assertSafeReportSlug(slug);
   } catch {
@@ -20,7 +21,7 @@ export async function deleteReport(
   }
 
   let dir: string | null = null;
-  let result: UploadResult;
+  let result: DeleteReportResult;
   try {
     result = await withStorageLocks(userId, async (client) => {
       const deleted = await client.query<{
@@ -54,16 +55,14 @@ export async function deleteReport(
   // 文件删除放在存储锁之外：数据库授权已经收回，残留字节由孤儿清理兜底，
   // 不再让一次大目录递归删除阻塞其他上传。
   if (result.ok && dir) {
-    await fs.rm(dir, { recursive: true, force: true, maxRetries: 3 }).catch(
-      (error) => {
-        logger.warn(
-          "report-delete",
-          "deleted report files left on disk after removal failure",
-          error as Error,
-          { userId, slug },
-        );
-      },
-    );
+    await removeArtifactDirWhenIdle(dir, (error) => {
+      logger.warn(
+        "report-delete",
+        "deleted report files left on disk after removal failure",
+        error as Error,
+        { userId, slug },
+      );
+    });
   }
   return result;
 }

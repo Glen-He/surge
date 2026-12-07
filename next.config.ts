@@ -1,11 +1,4 @@
 import type { NextConfig } from "next";
-import { validatePlatformManifest } from "./src/features/reports/serving/platform-assets";
-
-// 平台公共资源完整性 fail-fast：/platform/ 版本化 URL 承诺 immutable
-// 长缓存，manifest 登记的 hash 与 reports/_shared 实际字节不一致时，
-// 旧 URL 会向新访客输出新字节（缓存正确性破坏），必须在构建/启动期
-// 直接失败。next build 与 next start 都会加载本配置，两处同时设防。
-validatePlatformManifest();
 
 const nextConfig: NextConfig = {
   // 压缩由前置 OpenResty 统一负责（Brotli 优先、Gzip fallback）。
@@ -18,10 +11,9 @@ const nextConfig: NextConfig = {
     // 50MB 文件，因此为 multipart 边界和元数据额外预留 1MB。
     proxyClientMaxBodySize: "51mb",
   },
-  // unzipper 在运行时 require() 之后藏着可选适配器（含 S3）。
-  // 保留为原生 Node 依赖，避免 Turbopack 把未使用的可选适配器
-  // 解析进应用 bundle。
-  serverExternalPackages: ["unzipper"],
+  // unzipper 在运行时 require() 之后藏着可选适配器（含 S3）；yazl 直接以
+  // 原生 Node 流式打包汇报快照 ZIP。保留为原生 Node 依赖，避免 Turbopack 误打入 bundle。
+  serverExternalPackages: ["unzipper", "yazl"],
   async headers() {
     return [
       {

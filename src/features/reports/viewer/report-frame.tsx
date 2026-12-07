@@ -31,10 +31,14 @@ function FramedReport({
   src,
   title,
   bridgeToken,
+  downloadUrl,
+  downloadTitle,
 }: {
   src: string;
   title: string;
   bridgeToken: string;
+  downloadUrl?: string;
+  downloadTitle?: string;
 }) {
   const [pdfPreview, setPdfPreview] = useState<PdfPreview | null>(null);
   const [pdfLoadState, setPdfLoadState] =
@@ -64,7 +68,6 @@ function FramedReport({
     if (!header || !el.contentWindow) return;
     const share = header.querySelector("[data-report-share-trigger]") !== null;
     const back = header.querySelector<HTMLAnchorElement>("a.rpt-sys-back");
-    const meta = !share && !back ? header.querySelector("span")?.textContent : "";
     // 内容域无法继承父页 CSS 变量，只把系统头需要的颜色传入其 Shadow DOM。
     const styles = getComputedStyle(header);
     const colors = Object.fromEntries(
@@ -78,13 +81,14 @@ function FramedReport({
           colors,
           title: header.querySelector(".rpt-sys-title")?.textContent?.trim() || title,
           share,
+          download: Boolean(downloadUrl),
+          downloadTitle: downloadTitle || "",
           backLabel: back?.textContent?.trim() || "",
-          meta: meta?.trim() || "",
         },
       },
       "*",
     );
-  }, [title]);
+  }, [downloadTitle, downloadUrl, title]);
 
   useEffect(() => {
     function onMessage(e: MessageEvent) {
@@ -114,6 +118,13 @@ function FramedReport({
       ) {
         if (headerAction.action === "share") {
           window.dispatchEvent(new Event(REPORT_SHARE_REQUEST_EVENT));
+        } else if (headerAction.action === "download" && downloadUrl) {
+          const link = document.createElement("a");
+          link.href = downloadUrl;
+          link.rel = "noopener";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
         } else if (headerAction.action === "back") {
           el.closest(".report-viewer-shell")
             ?.querySelector<HTMLAnchorElement>("a.rpt-sys-back")
@@ -149,7 +160,7 @@ function FramedReport({
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [bridgeToken, clearPdfReadyTimer, sendReportHeaderConfig, src]);
+  }, [bridgeToken, clearPdfReadyTimer, downloadUrl, sendReportHeaderConfig, src]);
 
   useEffect(() => {
     if (!pdfPreview) return;
@@ -259,6 +270,8 @@ export function ReportFrame(props: {
   title: string;
   bridgeToken: string;
   displayMode: DisplayMode;
+  downloadUrl?: string;
+  downloadTitle?: string;
 }) {
   if (props.displayMode === "bare") {
     return (

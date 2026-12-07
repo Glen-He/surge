@@ -9,7 +9,10 @@ import { SharePasswordGate } from "@/features/sharing/share-password-gate";
 import { ReportFrame } from "@/features/reports/viewer/report-frame";
 import { after } from "next/server";
 import { logger } from "@/infrastructure/logging/logger";
-import { reportDocumentUrl } from "@/features/reports/serving/report-origin";
+import {
+  reportDocumentUrl,
+  reportSnapshotDownloadUrl,
+} from "@/features/reports/serving/report-origin";
 import { getOptionalSession } from "@/features/session/session";
 import { IconClose } from "@/shared/ui/icons";
 
@@ -95,11 +98,6 @@ export default async function SharePage({
           系统头随报告正文一起滚出屏幕，报告 iframe 始终保持真实视口。 */}
       {found.displayMode === "frame" && <header className="rpt-sys-head">
         <h1 className="rpt-sys-title">{found.reportTitle}</h1>
-        <div className="flex h-[36px] shrink-0 items-center">
-          <span className="type-caption text-[var(--text-secondary)]">
-            分享页面 · 来自 SURGE 工作汇报系统
-          </span>
-        </div>
       </header>}
       {/*
         sandbox 允许脚本、下载和用户触发的新标签页，但不带 allow-same-origin：
@@ -114,6 +112,8 @@ export default async function SharePage({
         src={reportDocumentUrl(capability)}
         title={found.reportTitle}
         bridgeToken={reportBridgeToken(capability)}
+        downloadUrl={reportSnapshotDownloadUrl(capability)}
+        downloadTitle={`下载当前版本离线包（v${found.versionNumber} · ${found.snapshotId}）`}
       />
     </main>
   );

@@ -17,7 +17,7 @@
 |---|---|---|
 | **1. 主操作** | 无边框实心蓝 `#0071e3` 白字（`.btn-primary` / `.btn-create` / `.btn-pill-primary`） | 无边框实心学术深蓝 `#38506e` 白字（悬停 `#2c405b`），用于来源弹窗唯一主出口 |
 | **2. 白底次操作 / 中性** | 无边框浅灰 `#f2f2f7` → `#e5e5ea` 深字（`.btn-secondary` / `.btn-pill` / `.btn-pill-sm` / `.auth-guest`） | 无边框浅灰 `#f2f2f7` → `#e5e5ea` 深字（来源弹窗关联外链 `结构 3AYU ↗`、正文中性控制钮） |
-| **3. 灰画布导航 / 取消** | 纯白底 `#ffffff` + 轻描边（`.btn-light` 与 `.btn-cancel-page` 统一 `36px`），悬停 `#e5e5ea` | 平台注入 Shadow DOM 顶栏（同 `.btn-light` `36px` 白底轻描边），与正文 `1280px` 对齐 |
+| **3. 灰画布导航 / 取消** | 纯白底 `#ffffff` + 轻描边（`.btn-light` 与 `.btn-cancel-page` 统一 `36px`），悬停 `#e5e5ea` | 平台注入 Shadow DOM 顶栏（同 `.btn-light` `36px` 白底轻描边，作者页显示「分享」「返回」，分享链接显示「下载」，分享面板内汇报依次显示「下载」「返回」），与正文 `1280px` 对齐 |
 | **4. 柔和强调 / 分段** | 无边框浅蓝 `#eef6ff` → `#dfeeff` 蓝字（`.btn-pill-sm-accent`）；分段控制统一采用浅灰轨道（`#f2f2f7` / `#ededf0`）+ 纯白激活滑块 `#ffffff` + 轻阴影 `0 1px 3px rgba(0,0,0,0.10)` + 深墨字 `#1d1d1f` `600` 字重（未选态透明底 `#6e6e73`，悬停仅字变深） | 与平台完全统一：分段轨道 `#ededf0`（外高 `36px`，`padding: 3px`，内钮 `30px`）+ 纯白激活滑块 `#ffffff` + 轻阴影 + `#1d1d1f` `600` 字重（严禁浅蓝滑块）；独立切换钮激活态用无边框浅蓝 `#eef3fb` 蓝字 |
 | **5. 文件下载** | — | 无边框浅蓝 `#eef3fb` → `#dfeaf9` + 字 `#204c8d` + 下载图标；格式后缀只出现一次 |
 | **6. 危险操作** | 高危确认/批量无边框实心红 `#ff3b30` 白字（`.btn-danger` / `.btn-pill-danger-solid`）；单条/次级危险无边框柔红 `#fde8e6` → `#fbdad7` 朱红字 `#c92214`（`.btn-danger-soft` / `.btn-pill-danger` / `.btn-pill-sm-danger`） | — |
@@ -58,7 +58,7 @@
 ## 四、数据展示家族（Data Display）
 
 - **[MUST] 表格（汇报）**：外框 `1px solid var(--line)` + `12px` 圆角 + `overflow: clip`；默认 `table-layout: fixed`；单元格顶部对齐、末行去底边、行悬停仅变 `--soft`；分组表用 `data-grouped-rows` 仅合并共享身份格（浅底 `#f9f9fb` 垂直居中、悬停不变底色）。
-- **[MUST] 图表（汇报）**：交互图优先平台内置 ECharts（`reports/_shared/platform-manifest.json` 的 `/platform/<fileName>`，不打进汇报包、不用 CDN）；默认关闭入场动画；Tooltip 白底浅边 **`8px`** 圆角、数值 `400` 字重；柱图 `axisPointer` 极淡底 `rgba(96,124,170,.025)`；失败展示明确错误态；容器变化后调用 `resize()`。
+- **[MUST] 图表（汇报）**：交互图使用自包含 ECharts（`./assets/echarts.min.js`，随汇报打包，不用 CDN 或 `/platform/`）；默认关闭入场动画；Tooltip 白底浅边 **`8px`** 圆角、数值 `400` 字重；柱图 `axisPointer` 极淡底 `rgba(96,124,170,.025)`；失败展示明确错误态；容器变化后调用 `resize()`。
 - **[SHOULD] 徽标与信息卡**：平台状态徽标使用 `type-badge` + 语义 `*-soft` / `*-text`（如 `.badge-success`）；同类并列小卡使用 CSS Grid 等宽等高（圆角 `16px`、内边距 `20px`），底部引用贴底对齐。
 
 ---

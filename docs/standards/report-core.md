@@ -35,7 +35,7 @@
 ## 三、表格与图表
 
 - **[MUST] 表格规范**：外框 `1px solid var(--line)` + `12px` 圆角 + `overflow: clip` 保证四角连续；默认 `table-layout: fixed`；单元格顶部对齐、最后一行去底边；行悬停仅变 `--soft` 底色无位移。分组表仅合并共享身份单元格（标记 `data-grouped-rows`，每组一个 `tbody`，身份格浅灰蓝 `#f8fafc` 垂直居中，悬停不改变身份格底色）。
-- **[MUST] 图表规范**：交互图使用平台 ECharts（从 `reports/_shared/platform-manifest.json` 的 `echarts` 条目获取文件名并引用 `/platform/<fileName>`，不打进汇报包，不用外站 CDN）；初始化默认关闭入场动画；tooltip 白底浅边 `9px` 圆角、数值 `400` 字重；柱图 `axisPointer` 极淡底 `rgba(96,124,170,.025)`；数据/库加载失败须展示明确错误态；容器尺寸变化或折叠展开后调用 `resize()`。
+- **[MUST] 图表规范**：交互图使用自包含 ECharts（从 `workshop/design-system/vendor/` 复制 `echarts.min.js` 及配套 Apache 2.0 许可文件 `echarts.min.js.LICENSE.txt`、`echarts.min.js.NOTICE.txt` 到汇报包 `./assets/`，HTML 以 `<script defer src="./assets/echarts.min.js"></script>` 相对路径引用，严禁引用已下线的 `/platform/` 或外站 CDN）；初始化默认关闭入场动画；tooltip 白底浅边 `9px` 圆角、数值 `400` 字重；柱图 `axisPointer` 极淡底 `rgba(96,124,170,.025)`；数据/库加载失败须展示明确错误态；容器尺寸变化或折叠展开后调用 `resize()`。
 - **[SHOULD] 图表尺寸与图例**：普通图默认高 `350px`，高密度/大样本图按信息量增高；图例默认右上与绘图区右缘齐平（`10×10px` 圆角标记），不遮挡数据与轴标题。
 - **[SHOULD] 卡片组合与折叠区**：同行小卡用 CSS Grid 等宽等高（圆角 `16px`、内边距 `20px`），并排卡底部文献用 `margin-top: auto` 贴底对齐；详尽原始表与逐模型参数放本页折叠区默认收起，折叠摘要使用共享圆形加/减号控件。
 
@@ -52,7 +52,7 @@
 
 ## 五、运行环境、脚本与资源边界
 
-- **[MUST] 离线沙箱与相对路径**：包内资源一律相对路径；禁止依赖 Cookie、`localStorage`、`IndexedDB`、ServiceWorker、主站 API、外部 CDN 或外站 iframe；交互状态仅存内存与 DOM。
-- **[MUST] 脚本洁净**：业务脚本封装为 IIFE，不污染全局、不运行时修改 `document.title`；禁用 `document.write`，错误不得静默吞掉；大图、模型与大数据集放独立文件不内联 base64；3Dmol 等重库通过 `IntersectionObserver`（~400px 提前量）按需加载。
-- **[MUST] 交互与交付验收**：修改后须通过真实 HTTP 预览验收——核对 `1280px` / `50px` 留白、表格与图表数值字重、全部互动控件（跳转/筛选/折叠/下载/来源弹窗/3D）零控制台错误、科学数据与相对路径完整。
+- **[MUST] 完全自包含与 `file://` 离线可打开**：包内资源一律相对路径（所有第三方库如 ECharts、3Dmol 随包打进 `./assets/`）；禁止依赖 Cookie、`localStorage`、`IndexedDB`、ServiceWorker、主站 API、已下线的 `/platform/`、外部 CDN 或外站 iframe；禁止在运行时使用会触发 `file://` CORS 拦截的 `fetch()` 读取本地 JSON/PDB 数据，大数据集须以按需加载的 `.js` 数据模块（支持 gzip+base64 + `DecompressionStream('gzip')`）提供，下载链接在 `file://` 下直接回退浏览器原生 `<a download>`，确保从分享端下载的 ZIP 解压后双击 `report.html` 完整可用。
+- **[MUST] 脚本洁净**：业务脚本封装为 IIFE，不污染全局、不运行时修改 `document.title`；禁用 `document.write`，错误不得静默吞掉；大图、模型与大数据集放独立文件不内联到 HTML 主文档；3Dmol 等重库通过 `IntersectionObserver`（~400px 提前量）按需加载。
+- **[MUST] 交互与交付验收**：修改后须同时通过本地 HTTP 预览与 **`file://` 双击离线验收**——核对 `1280px` / `50px` 留白、表格与图表数值字重、全部互动控件（跳转/筛选/折叠/下载/来源弹窗/3D）零控制台错误、科学数据与相对路径完整。
 - **[MUST] 打包交付**。汇报改动完成后重建并校验该份汇报的 `report.zip`。工作区同步和线上发布按[汇报发布规范](./report-publishing.md)执行。

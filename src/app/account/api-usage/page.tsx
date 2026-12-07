@@ -58,8 +58,8 @@ export default async function ApiUsagePage() {
           <ol className="flex list-none flex-col gap-3.5">
             {[
               "在「用户中心 → API 令牌」新建令牌（每账号一个），可一键复制或在管理弹窗中查看与更换。",
-              "把要上传的文件准备好：单个 report.html，或含 report.html 的 zip 压缩包。",
-              "用下面的命令上传，成功后返回 {\"ok\":true,\"slug\":\"r_xxxxxxxx\"}。",
+              "把要上传的文件准备好：单个 report.html，或自包含全部依赖脚本与数据的 zip 压缩包（下载后可直接离线双击打开）。",
+              "用下面的命令上传，成功后返回 {\"ok\":true,\"slug\":\"r_xxxxxxxx\",\"versionNumber\":1,\"snapshotId\":\"a3f9c21d\",\"contentSha256\":\"...\"}。",
             ].map((t, i) => (
               <li key={i} className="flex items-start gap-3 type-body text-[var(--text-primary)]">
                 <span className="mt-[2px] flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full bg-[var(--control-bg)] type-badge tabular-nums text-[var(--text-secondary)]">
@@ -86,7 +86,7 @@ export default async function ApiUsagePage() {
             替换已有汇报的文件
           </h3>
           <p className="mt-1.5 type-caption text-[var(--text-secondary)]">
-            slug 是上传返回的编号；file 可省略，省略则只更新信息
+            slug 是上传返回的编号；file 可省略，省略则只更新信息（版本号不变），携带 file 替换时会递增 versionNumber 并生成新的 snapshotId
           </p>
           <div className="mt-3">
             <CodeBlock label="PATCH /api/v1/reports/<slug>" code={replaceExample} />

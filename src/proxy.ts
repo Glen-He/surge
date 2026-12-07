@@ -116,8 +116,8 @@ export function mainContentSecurityPolicy(
 
 /**
  * 第二道内容域收口：即便 OpenResty 被误配为整站反代，reports.example.net
- * 也只能访问 /report/*（capability 命名空间）与 /platform/*（manifest 白名单的
- * 平台公共库）。主站与内容域相同的本地开发环境不会启用此分支。
+ * 也只能访问 /report/*（capability 命名空间）。主站与内容域相同的本地开发环境
+ * 不会启用此分支。
  */
 export function proxy(request: NextRequest) {
   const appUrl = serverEnv.BETTER_AUTH_URL;
@@ -142,10 +142,7 @@ export function proxy(request: NextRequest) {
       ? configuredReportsOrigin
       : configuredAppOrigin;
   if (appHost && reportsHost && appHost !== reportsHost && requestHost === reportsHost) {
-    if (
-      request.nextUrl.pathname.startsWith("/report/") ||
-      request.nextUrl.pathname.startsWith("/platform/")
-    ) {
+    if (request.nextUrl.pathname.startsWith("/report/")) {
       return withTransportSecurity(NextResponse.next(), requestOrigin);
     }
 
@@ -170,8 +167,6 @@ export function proxy(request: NextRequest) {
   const shouldApplyCsp =
     !pathname.startsWith("/api/") &&
     !pathname.startsWith("/report/") &&
-    // 平台公共资源是公开 immutable 静态库，不套主站 nonce CSP
-    !pathname.startsWith("/platform/") &&
     !pathname.startsWith("/_next/") &&
     pathname !== "/favicon.ico";
   if (!shouldApplyCsp) {

@@ -1,19 +1,18 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-const PLATFORM_REPORT_FIXTURE_ROOT = path.join(
+const DEMO_TEMPLATES_ROOT = path.join(
   process.cwd(),
-  "e2e",
-  "fixtures",
-  "platform-reports",
+  "reports",
+  "demo-templates",
 );
 
-export const PLATFORM_REPORT_FIXTURES = {
-  reportA: path.join(PLATFORM_REPORT_FIXTURE_ROOT, "report-a"),
-  reportB: path.join(PLATFORM_REPORT_FIXTURE_ROOT, "report-b"),
+export const REPORT_RUNTIME_FIXTURES = {
+  reportA: path.join(DEMO_TEMPLATES_ROOT, "tpl-01"),
+  reportB: path.join(DEMO_TEMPLATES_ROOT, "tpl-02"),
 } as const;
 
-/** 将仓库内的确定性报告夹具复制到隔离的运行时报告目录。 */
+/** 将仓库内的确定性自包含报告夹具复制到隔离的运行时报告目录。 */
 export async function copyReportFixture(
   sourceDir: string,
   targetDir: string,

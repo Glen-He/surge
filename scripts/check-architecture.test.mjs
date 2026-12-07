@@ -27,8 +27,8 @@ for (const specifier of ["fs", "node:fs/promises", "child_process", "pg", "nodem
     assert.match(result.stderr, /Route Handler must call a feature use case/);
   });
 }
-test("仅登记的平台文件流端点可直接读取文件", () => {
-  assert.equal(check({ "app/platform/[file]/route.ts": 'import fs from "node:fs";' }).status, 0);
+test("仅登记的报告文件流端点可直接读取文件", () => {
+  assert.equal(check({ "app/report/[cap]/[...path]/route.ts": 'import fs from "node:fs";' }).status, 0);
 });
 test("生产 Feature 环必须失败，测试可以跨层验证组合行为", () => {
   assert.equal(check({ "features/a/a.ts": 'export * from "@/features/b/b";', "features/b/b.ts": 'import type { A } from "@/features/a/a";' }).status, 1);

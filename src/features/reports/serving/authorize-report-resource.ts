@@ -11,12 +11,20 @@ export async function authorizeReportResource(
   const r = await db.query<{
     display_mode: DisplayMode;
     user_id: string;
+    slug: string;
+    title: string;
     revision_id: string;
     capability_epoch: number;
+    version_number: number;
+    snapshot_id: string;
+    content_sha256: string | null;
+    published_at: Date;
     template_key: string | null;
     storage_key: string | null;
   }>(
-    `SELECT user_id, revision_id, capability_epoch, template_key, storage_key, display_mode
+    `SELECT user_id, slug, title, revision_id, capability_epoch,
+            version_number, snapshot_id, content_sha256, published_at,
+            template_key, storage_key, display_mode
      FROM reports r WHERE r.id = $1
        AND ($2 = 'owner'
          OR ($2 = 'share' AND EXISTS (
