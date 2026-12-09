@@ -4,7 +4,7 @@ import {
   moveReportToDateIndex,
   reportOrderItems,
   sameReportOrder,
-} from "@/features/reports/board/report-drag-layout";
+} from "@/features/report-management/board/report-drag-layout";
 
 const reports = [
   { slug: "a", date: "2026-08-28", title: "A" },

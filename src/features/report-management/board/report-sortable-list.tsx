@@ -24,7 +24,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { EmptyState } from "@/features/reports/board/empty-state";
+import { EmptyState } from "@/features/report-management/board/empty-state";
 import {
   applyReportOrder,
   moveReportToDateIndex,
@@ -32,8 +32,8 @@ import {
   reportOrderItems,
   sameReportOrder,
   type ReportOrderItem,
-} from "@/features/reports/board/report-drag-layout";
-import { ReportTouchSensor } from "@/features/reports/board/report-touch-sensor";
+} from "@/features/report-management/board/report-drag-layout";
+import { ReportTouchSensor } from "@/features/report-management/board/report-touch-sensor";
 import type { ReportCardView as Report } from "@/features/reports/data/report-cards";
 
 const REPORT_REORDER_ERROR_KEY = "surge:report-reorder-error";

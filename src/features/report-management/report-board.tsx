@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Toolbar, ReportList } from "@/features/report-management/report-center";
-import { EmptyState } from "@/features/reports/board/empty-state";
+import { EmptyState } from "@/features/report-management/board/empty-state";
 import type { ReportCardView } from "@/features/reports/data/report-cards";
 
 // 客户端包装：Toolbar（含新建按钮）+ 数据区，空项目也保留工具栏布局

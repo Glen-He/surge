@@ -16,11 +16,11 @@ import {
 } from "@/shared/ui/icons";
 import { Modal } from "@/shared/ui/modal/modal";
 import { ShareModal } from "@/features/sharing/share-modal";
-import { ReportCardLink } from "@/features/reports/board/report-card-link";
+import { ReportCardLink } from "@/features/reports/report-card-link";
 import {
   SortableReportList,
   type SortableReportCardOptions,
-} from "@/features/reports/board/report-sortable-list";
+} from "@/features/report-management/board/report-sortable-list";
 import { OtpCodeInput } from "@/features/auth/otp-code-input";
 import type { ReportCardView as Report } from "@/features/reports/data/report-cards";
 

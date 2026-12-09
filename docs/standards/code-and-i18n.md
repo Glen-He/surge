@@ -36,6 +36,8 @@
   1. **领域文案模块**（唯一文案源，如 `src/features/*/*-errors.ts`、`password-policy.ts`）：新增可复用领域提示一律收入对应文案模块，禁止散落在业务代码中。
   2. **API 边界层**：Route Handler 根据业务层返回的结构化错误码 + `params`，通过映射函数统一生成中文响应与 HTTP 状态；或 Better Auth 适配层（`auth-request-policy.ts`）的 `APIError`。
   3. **纯 UI / 单层校验返回值**：仅在不继续跨层流转时直接返回中文（如前端 JSX 文案、`passwordPolicyError`）；凡跨层校验（如 OTP、上传）必须返回结构化结果对象。
+- **[MUST] 客户端兜底文案同样收入领域文案模块**：请求未到达服务端（网络异常、响应体不可解析）时没有错误码可译，这类兜底中文必须由领域文案模块导出（如 `networkFailureCopy`），禁止在组件、页面或 `src/app/**` 里写死「网络异常…」「上传失败，请重试」等字符串。
+- **[MUST] 客户端提交逻辑归属 feature**：表单装配（`FormData`）、`fetch` 调用与错误映射统一放在对应 feature 的客户端模块（如 `features/reports/upload/report-client.ts`），页面与表单组件只负责渲染、跳转与把结果文案交给 UI；`src/app/**` 不得出现 `fetch("/api/…")` 或提交逻辑。
 - **[SHOULD]** 中文界面微文案规范：中英文/数字间加 1 个空格；动作按钮明确动词与对象（如「保存修改」「撤销链接」），危险操作不使用模糊的「确定」。
 
 ---

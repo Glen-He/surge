@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 仓库根目录的 AGENTS.md 是本项目唯一权威总纲（中文、含规范路由表）。
+  // Next.js 的 agentRules / agentUpgrade 会在每次 next dev / next build 时
+  // 往 AGENTS.md 追加英文区块并反复重建未提交改动，因此显式关闭。
+  agentRules: false,
+
   // 压缩由前置 OpenResty 统一负责（Brotli 优先、Gzip fallback）。
   // Next.js 自身只支持 gzip，若在此压缩，OpenResty 收到已编码响应就无法再
   // 转成 Brotli，导致 SSR HTML 拿不到 br（实测首页 gzip 4118B vs br 3328B）。
@@ -10,6 +15,8 @@ const nextConfig: NextConfig = {
     // proxy.ts 会克隆请求体，Next.js 默认只保留前 10MB。上传接口允许
     // 50MB 文件，因此为 multipart 边界和元数据额外预留 1MB。
     proxyClientMaxBodySize: "51mb",
+    // 同 agentRules：升级提醒同样会写入 AGENTS.md，关闭以保持总纲纯净。
+    agentUpgrade: false,
   },
   // unzipper 在运行时 require() 之后藏着可选适配器（含 S3）；yazl 直接以
   // 原生 Node 流式打包汇报快照 ZIP。保留为原生 Node 依赖，避免 Turbopack 误打入 bundle。

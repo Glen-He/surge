@@ -1,5 +1,5 @@
 import { requireSession } from "@/features/session/session";
-import { NewReportClient } from "./new-report-client";
+import { NewReportClient } from "@/features/reports/upload/new-report-client";
 
 const shanghaiDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Shanghai",

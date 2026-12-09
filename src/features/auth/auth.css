@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 24px calc(24px + 7vh);
+  padding: 50px 24px calc(24px + 7vh);
 }
 
 /* 大型横向认证舞台：左品牌区 + 右表单区，只有一张大卡 */
@@ -116,7 +116,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   height: 36px;
   padding: 3px;
-  margin-top: 26px;
+  margin-top: 24px;
   background: var(--control-bg);
   border-radius: 999px;
 }
@@ -162,7 +162,7 @@
   position: relative;
   margin-top: 10px;
   /* 底部预留错误提示位：间距恒定，报错不引起跳变 */
-  padding-bottom: 22px;
+  padding-bottom: 24px;
 }
 
 .auth-input-wrap {
@@ -240,7 +240,7 @@
 }
 
 .auth-input-pw {
-  padding-right: 44px;
+  padding-right: 40px;
 }
 
 .auth-input-code {
@@ -304,7 +304,7 @@
 .auth-input:is(:autofill, :-webkit-autofill) + .auth-floating-label {
   left: 12px;
   top: 0;
-  padding-inline: 5px;
+  padding-inline: 4px;
   /* 标签正好跨在 1px 边框中心：上半部衔接页面，下半部衔接字段底色。 */
   background: linear-gradient(
     to bottom,
@@ -478,7 +478,7 @@
   }
 
   .auth-form-panel {
-    padding: 34px 24px 22px;
+    padding: 32px 24px 24px;
     /* 移动端同样按注册态预留表单空间，切换时只更新内容而不推拉卡片。 */
     min-height: 560px;
   }

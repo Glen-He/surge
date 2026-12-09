@@ -1,6 +1,6 @@
 import { boardReportShareUrl } from "./board-report-url";
 import { ShareManagementEmptyState } from "./share-management-empty-state";
-import { ReportCardLink } from "@/features/reports/board/report-card-link";
+import { ReportCardLink } from "@/features/reports/report-card-link";
 import { type ShareBoardItemView } from "@/features/sharing/share-board";
 
 function monthLabel(key: string): string {

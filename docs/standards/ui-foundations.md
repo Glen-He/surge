@@ -26,13 +26,14 @@
   - 平台主操作统一 `--accent`（`#0071e3` / 悬停 `#0062c4` / 文字 `#0866d8` / 浅底 `#eef6ff` → `#dfeeff`）；成功 `#34c759`（文字 `#15803d` / 浅底 `#eaf9ee`）；提醒 `#ff9500`（文字 `#9a5700` / 浅底 `#fff2e0`）；危险 `#ff3b30`（悬停 `#e3321f` / 文字 `#c92214` / 浅底 `#fde8e6` → `#fbdad7`）。实色仅用于填充/图标，`*-text` 用于文字（确保白底与浅色胶囊上均满足 WCAG AA ≥ `4.5:1`）。
   - 汇报交互色：学术蓝 `--accent`（`#385f8b`，弹窗主按钮 `#38506e` / 悬停 `#2c405b`）；文件下载与激活态控制统一无边框浅蓝 `--pdb-bg #eef3fb`（悬停 `#dfeaf9`）+ `--pdb-ink #204c8d`。
 - **[MAY] 业务分类与科学配色**：平台项目标签使用独立 `TAG_PALETTE`；汇报热图、分子身份与实验系列色依科学语义自定，同报告保持一致并标注图例。
+- **[MUST] 图表与内联 SVG 的界面色同样走统一色板**：坐标轴、轴标签、网格线、图注文字、连接线与箭头等界面元素必须使用上表中性色（轴标签 `#86868b`、网格线 `#e8e8ed`、连接线 `#a1a1a6`、状态块底色 `#fff2e0` / `#f2f2f7`），禁止在 CSS 声明、JS 配置（ECharts `axisLabel` / `nameTextStyle` / `splitLine` / `label`）与内联 SVG 的 `stroke` / `fill` 属性中另起一套灰阶；仅数据系列、热图、图例色块与分子身份色可按 [MAY] 自定。
 
 ---
 
 ## 二、字体与排版体系（Typography）
 
 - **[MUST] 统一字体栈与 4 档字重**：
-  - 无衬线栈：`-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif`。
+  - 无衬线栈：`-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif`。该栈同时适用于平台、汇报 HTML、`workshop/design-system/**` 共享样式与脚本、以及平台注入汇报文档的顶栏；禁止用 `Segoe UI`、`Helvetica Neue`、`Arial` 等替代字体。
   - 等宽栈：`ui-monospace, "SF Mono", Menlo, Consolas, monospace`（代码、API 令牌、PDB/UniProt 编号、序列）。
   - **全站仅使用 `400 / 500 / 600 / 700` 四档标准字重**，禁止使用 `650`、`750` 等跨系统回退不一的非标准字重。
 - **[MUST] 等宽数字与数值不加粗**：所有计数、日期、验证码、表格与图表数值一律开启 `tabular-nums`；汇报表格与图表提示中的数值一律 `400` 字重。
@@ -53,6 +54,7 @@
   - `--radius-xl`（`22px`）：**全部平台页面卡片与全站 Modal / 来源弹窗外壳**。
   - `--radius-card`（`24px`）：汇报 `1280px` 章节大卡；`--radius-2xl`（`28px`）：认证页合体大框；`999px` / `50%`：胶囊与正圆。
 - **[MUST] 卡片内禁装饰分割线**：卡片与弹窗的标题区、内容区、操作区之间禁止用 `border` 分隔，统一用间距或 `#f9f9fb` 色块分组（折叠行顶边细线、分组设置列表行间 `1px` 细线与卡片外页面级分组线除外）。
+- **[MUST] 禁止装饰性色条**：不得用 `border-left` / `border-right` / `border-top` / `border-bottom` 的实色粗边（`≥ 2px`）做强调、提示或装饰——结论块、提示块、洞察卡、状态说明等一律禁止左侧或顶部色条；强调只能用背景色块（`--th` / `--soft` / 语义 `*-soft`）、字重、图标或间距表达。结构性分隔（表格分组线、双栏 `1px` 分隔线、时间轴分段线、科学示意图结构线）不属于装饰条，但必须使用 `--line` 或同色系半透明，且不得承担强调语义。随色条出现的不对称圆角（如 `0 12px 12px 0`）一并禁止，四角圆角必须一致。
 - **[MUST] 阴影与 `z-index` 令牌化**：
   - 平台四层阴影全部走 `--shadow-card` → `--shadow-card-hover` → `--shadow-popover` → `--shadow-modal`（汇报正文大卡无阴影，弹层与平台一致）。
   - `z-index` 严格走语义令牌：`--z-card-action (10)` < `--z-dropdown (30)` < `--z-modal (50)` < `--z-popover (60)` < `--z-toast (120)`，禁止随意手写冲突数值。
@@ -65,13 +67,13 @@
 - **[MUST] 卡片间距与留白**：
   - 平台：页头下距 `42px`（`--header-gap`）；文档/详情大卡间 `28px`（`--section-gap`）、内边距 `36px`（桌面左右 `56px`）；管理网格卡间 `24px`（`--grid-gap`，移动 `16px`）；弹窗四周内边距 `28px`（窄屏 `20px`）。
   - 汇报：页面顶 `26px` / 底 `72px` / 左右 `0`；章节大卡间距 `26px`、上侧与左右内边距 **`50px`**，页脚沿用[汇报版式规范](./report-core.md)的底部留白（内容末项禁叠额外底边距）；内部小卡与网格 `20px`。
-- **[SHOULD] 4px 间距刻度与响应式断点**：间距取 `4 / 8 / 12 / 16 / 20 / 24 / 28 / 32 / 36 / 40 / 42 / 50 / 56px`；断点收敛为 `≤ 480px`（小手机/极窄弹窗 `≤ 420px`）、`≤ 640px`（移动端，对齐 Tailwind `sm`）、`≤ 768px`（平板，对齐 Tailwind `md`）。
+- **[SHOULD] 4px 间距刻度与响应式断点**：间距取 `4 / 8 / 12 / 16 / 20 / 24 / 28 / 32 / 36 / 40 / 42 / 50 / 56px`；断点收敛为 `≤ 480px`（小手机/极窄弹窗 `≤ 420px`）、`≤ 640px`（移动端，对齐 Tailwind `sm`）、`≤ 768px`（平板，对齐 Tailwind `md`）。历史遗留的刻度外数值（`1 / 2 / 3 / 5 / 6 / 10 / 14 / 18 / 22 / 26 / 34 / 44 / 48px` 等）须在改动相关组件时一并收敛到刻度值；新增样式一律取刻度值，组件内部微间距（图标与文字间隙、描边补偿）最小 `2px`。
 
 ---
 
 ## 五、图标语言（Iconography · Apple 圆润线形体系）
 
-- **[MUST] 全站 SVG / CSS 绘制与无障碍**：界面图标禁用字体字符、Emoji 或图标字体；装饰性图标必须加 `aria-hidden="true"`，纯图标按钮必须配中文 `aria-label`。
+- **[MUST] 全站 SVG / CSS 绘制与无障碍**：界面图标禁用字体字符、Emoji 或图标字体（含 `✓`、`→`、`·`、`+`、`×` 等符号，状态与装饰表达一律用 `icons.tsx` 图标组件或文字）；装饰性图标必须加 `aria-hidden="true"`，纯图标按钮必须配中文 `aria-label`。
 - **[MUST] 苹果风圆润几何铁律（零尖角、零平头）**：
   - **画布与留白**：统一 `viewBox="0 0 24 24"`，光学安全区 `20×20`（四周留足 `2px` 呼吸边，防止圆端头裁切）。
   - **全量圆头圆角**：**100% 线形 SVG 必须同时声明 `strokeLinecap="round"` 与 `strokeLinejoin="round"`**，严禁依赖默认 `butt` 平头或 `miter` 尖角。

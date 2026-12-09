@@ -42,7 +42,7 @@
 
 .project-label {
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: var(--font-weight-medium);
@@ -209,6 +209,9 @@ textarea.project-input {
 }
 
 .file-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 4px;
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);

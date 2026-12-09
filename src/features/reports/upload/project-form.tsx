@@ -489,8 +489,11 @@ export function ProjectForm({
                     </div>
                   </div>
                   <p className="file-check">
-                    ✓ 已选择 · 上传时将自动校验
-                    {fileKind(file) === "html" ? "" : "（ZIP 需含 report.html）"}
+                    <IconCheck className="h-[12px] w-[12px]" />
+                    <span>
+                      已选择 · 上传时将自动校验
+                      {fileKind(file) === "html" ? "" : "（ZIP 需含 report.html）"}
+                    </span>
                   </p>
                   <div className="file-swap">
                     {!requireFile && (

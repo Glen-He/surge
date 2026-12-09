@@ -576,8 +576,8 @@ textarea:is(:autofill, :-webkit-autofill) {
   gap: 2px;
   background: transparent;
   border: none;
-  padding: 5px 10px;
-  margin-inline: -10px;
+  padding: 4px 8px;
+  margin-inline: -8px;
   border-radius: var(--radius-sm);
   color: var(--accent-text);
   font-size: var(--font-size-body);
@@ -600,8 +600,8 @@ textarea:is(:autofill, :-webkit-autofill) {
   gap: 2px;
   background: transparent;
   border: none;
-  padding: 5px 10px;
-  margin-inline: -10px;
+  padding: 4px 8px;
+  margin-inline: -8px;
   border-radius: var(--radius-sm);
   color: var(--danger-text);
   font-size: var(--font-size-body);
@@ -682,7 +682,7 @@ textarea:is(:autofill, :-webkit-autofill) {
 .badge-success {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--success-soft);
